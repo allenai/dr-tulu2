@@ -1,0 +1,44 @@
+diff --git a/packages/prime-rl-configs/src/prime_rl/configs/trainer.py b/packages/prime-rl-configs/src/prime_rl/configs/trainer.py
+index 74a8b6b8..a03802c1 100644
+--- a/packages/prime-rl-configs/src/prime_rl/configs/trainer.py
++++ b/packages/prime-rl-configs/src/prime_rl/configs/trainer.py
+@@ -494,6 +494,11 @@ class DefaultLossConfig(BaseConfig):
+     dppo_mask_high: float = Field(0.2, ge=0)
+     """Upper DPPO masking threshold."""
+ 
++    dppo_ratio_cap: float = Field(0.0, ge=0, allow_inf_nan=False)
++    """Cap the detached learner/sampler importance weight in the policy gradient.
++    Set to 0 for the uncapped ratio surrogate. Does not cap KL diagnostics or
++    change the probability-difference mask."""
++
+     adv_tau: float = Field(1.0, ge=0)
+     """Temperature for the advantage term."""
+ 
+diff --git a/src/prime_rl/trainer/rl/loss.py b/src/prime_rl/trainer/rl/loss.py
+index d9f82a6b..f88a445a 100644
+--- a/src/prime_rl/trainer/rl/loss.py
++++ b/src/prime_rl/trainer/rl/loss.py
+@@ -141,7 +141,14 @@ def default_loss_fn(inputs: LossInputs, loss_config: DefaultLossConfig) -> LossO
+     keep_mask = loss_mask & ~is_masked
+ 
+     advantages = loss_config.adv_tau * advantages
+-    pg_loss = keep_mask * advantages * importance_ratio
++    if loss_config.dppo_ratio_cap > 0:
++        # Detach the capped weight so tokens above the cap retain a bounded gradient.
++        pg_weight = importance_ratio.detach().clamp(max=loss_config.dppo_ratio_cap)
++        pg_loss = keep_mask * advantages * pg_weight * trainer_logprobs
++        is_ratio_capped = importance_ratio > loss_config.dppo_ratio_cap
++    else:
++        pg_loss = keep_mask * advantages * importance_ratio
++        is_ratio_capped = torch.zeros_like(keep_mask)
+     kl_loss = loss_mask * log_importance_ratio**2
+     per_token_loss = -pg_loss + loss_config.kl_tau * kl_loss
+     if inputs.loss_weights is not None:
+@@ -152,6 +159,7 @@ def default_loss_fn(inputs: LossInputs, loss_config: DefaultLossConfig) -> LossO
+         "masked_mismatch_kl": _safe_mean(mismatch_kl, loss_mask & is_masked),  # all trainable, masked tokens
+         "unmasked_mismatch_kl": _safe_mean(mismatch_kl, keep_mask),  # all trainable, unmasked tokens
+         "is_masked": _safe_mean(is_masked, loss_mask),
++        "is_ratio_capped": _safe_mean(is_ratio_capped.float(), keep_mask & (advantages != 0)),
+         "is_masked_low": _safe_mean(is_masked_low, loss_mask),
+         "is_masked_high": _safe_mean(is_masked_high, loss_mask),
+         "masked_advantage_positive": _safe_mean(positive_advantages, drop_mask),

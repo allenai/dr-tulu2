@@ -1,0 +1,100 @@
+schema: primebeaker.run/v1
+service:
+  task_entrypoint:
+  - bash
+  - /weka/stevenc/prime-rl/beaker/runtime/entrypoint.sh
+  - services
+  head_registry: file:///weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/runtime/endpoint-files
+  shared_dir: /weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/runtime/services
+  workspace: ai2/oe-agents-holmes
+  budget: ai2/oe-omai
+  service_clusters:
+  - ai2/jupiter
+  gateway_cluster: ai2/jupiter
+  redis_cluster: ai2/jupiter
+  model_cluster: ai2/holmes
+  service_priority: urgent
+  model_priority: urgent
+  min_runtime_hours: 0
+  model_min_runtime_hours: 8
+  omit_service_resources: true
+  name_prefix: stevenc-search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400
+  gateway_workers: 32
+  python_replicas: 0
+  web_search_replicas: 0
+  terminal_replicas: 32
+  terminal_image: 01M27G8Y678BBF5MWXX6R12BSB
+  local_search_replicas: 32
+  local_search_startup_timeout: 1800
+  local_search_service_name: localsearch:sec100-v2-legacy
+  local_search_corpus_jsonl: /weka/stevenc/data-dr/sec/select_100_questions/data/sec100-v2/corpus-offset-index.sqlite
+  local_search_index_dir: /weka/stevenc/data-dr/sec/select_100_questions/data/sec100-v2/bm25_legacy
+  local_search_image: 01M27G8XCZ3TMKS6Q0QJWS0CG9
+  local_search_pools: []
+  generation_model: Qwen/Qwen3.8-27B
+  generation_replicas: 1
+  generation_tp: 1
+  generation_runner: generate
+  hf_home: /weka/allennlp/.cache
+  max_model_len: 65536
+  max_num_batched_tokens: 32768
+  max_num_seqs: 256
+  vllm_image: 01M27GBAWA3DW809VPPVENTAJ8
+  services_image: 01M27G8Y678BBF5MWXX6R12BSB
+  redis_image: 01M27G8Y678BBF5MWXX6R12BSB
+  local_search_backend: literegistry
+rl:
+  toml: rl.toml
+  image: beaker://01M27G8WE3KK1833RQVK5NWBD5
+  workspace: ai2/oe-agents-holmes
+  clusters:
+  - ai2/holmes
+  priority: urgent
+  wandb_secret: stevenc_WANDB_API_KEY
+  wandb_run_id: 2cd72ac96f744c80846f7d3ff93ed7fb
+  min_runtime_hours: 8
+  environment:
+    LOCAL_SEARCH_SUPPORT_DIR: /weka/stevenc/tmax/lucene_files
+    PRIME_RL_SOURCE_ROOT: /weka/stevenc/prime-rl
+    HF_HOME: /weka/allennlp/.cache
+  mount_path: /weka
+  dataset: oe-adapt-default
+  working_dir: /weka/stevenc/prime-rl
+  scratch_dir: /weka/stevenc/scratch/prime-rl/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400
+  required_services:
+    terminal: 32
+    localsearch:sec100-v2-legacy: 32
+    Qwen/Qwen3.8-27B: 1
+  rendezvous_timeout_seconds: 28800
+lifecycle:
+  cleanup_service_on_training_exit: true
+  beaker_token_secret: stevenc_BEAKER_TOKEN
+  coupled: true
+  allowed_task_retries: 3
+evaluation:
+  sampling:
+    temperature: 1.0
+    top_p: 1.0
+    top_k: -1
+    min_p: 0.0
+    max_completion_tokens: 32768
+    extra_body:
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+  recall_reference: configs/experiments/search-agent-sec-001-3/validation-retrieval.jsonl
+  support_dir: /weka/stevenc/tmax/lucene_files
+  dataset: /weka/stevenc/prime-rl/configs/experiments/search-agent-sec-001-3/validation.jsonl
+  corpus: /weka/stevenc/data-dr/sec/prime_rl/data/corpus.jsonl
+  index: /weka/stevenc/data-dr/sec/datastore_jina/bm25_legacy
+  count: 200
+  concurrency: 16
+  interval: 20
+  steps: [0, 40, 100, 140, 200, 240, 300]
+  workspace: ai2/oe-agents
+  clusters:
+  - ai2/jupiter
+  min_runtime_hours: 3
+  retrieval_backend: literegistry
+  # Legacy BM25 validation needs the legacy services image; the quote-v3 training image's
+  # pyserini build constructs an OpenAI client at import and dies without OPENAI_API_KEY.
+  retrieval_image: 01M27G8XCZ3TMKS6Q0QJWS0CG9

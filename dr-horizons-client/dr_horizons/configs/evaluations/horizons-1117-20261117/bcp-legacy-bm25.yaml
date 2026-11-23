@@ -1,0 +1,39 @@
+source_validation: ../science100-mask400-sec200-web-rawjina-20261116/contracts/step100/config.json
+checkpoint: ../../../outputs/search-agent-science100-legacy-bf16-mask400-sec200/weights/step_100
+dataset: ../data/browsecomp-plus-830.jsonl
+output_dir: ../../../outputs/benchmarks/horizons-1117-20261117/bcp-legacy-bm25
+name: horizons-1117-bcp-legacy-bm25-h100-256k-20261117
+benchmark: browsecomp-plus
+search_backend: bm25
+corpus: /weka/oe-adapt-default/stevenc/tmax/indexes/browsecomp-plus/corpus.jsonl
+retrieval_backend: literegistry
+index: /weka/oe-adapt-default/stevenc/tmax/indexes/browsecomp-plus/bm25
+recall_reference: ../data/browsecomp-plus-830-retrieval.jsonl
+workspace: ai2/oe-agents
+cluster: ai2/jupiter
+concurrency: 32
+priority: urgent
+min_runtime_seconds: 28800
+native_grading: false
+auto_resume: true
+execution:
+  mode: data_parallel
+  gpu_count: 4
+  seed: 0
+  client_pool_size: 1
+  client_endpoint: server
+  host_networking: false
+  expected_gpu_name: NVIDIA H100 80GB HBM3
+  required_log_messages:
+  - Using FLASH_ATTN attention backend
+  - Using FlashInfer GDN prefill kernel
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_completion_tokens: 32768
+  extra_body:
+    presence_penalty: 1.5
+    repetition_penalty: 1.0
+performance_monitor: true

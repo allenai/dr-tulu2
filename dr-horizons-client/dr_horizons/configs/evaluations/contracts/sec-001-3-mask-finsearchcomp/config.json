@@ -1,0 +1,119 @@
+{
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "min_p": 0.0,
+    "max_completion_tokens": 32768,
+    "extra_body": {
+      "presence_penalty": 0.0,
+      "repetition_penalty": 1.0
+    }
+  },
+  "recall_reference": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/validation-retrieval.jsonl",
+  "support_dir": "/weka/stevenc/tmax/lucene_files",
+  "dataset": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/validation.jsonl",
+  "corpus": "/weka/stevenc/data-dr/sec/prime_rl/data/corpus.jsonl",
+  "index": "/weka/stevenc/data-dr/sec/datastore_jina/bm25_legacy",
+  "count": 200,
+  "concurrency": 16,
+  "interval": 20,
+  "root": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source",
+  "output_dir": "/weka/stevenc/prime-rl/outputs/search-agent-sec-001-3-mask",
+  "run_id": "05f3fdbae85f4eed9ad14422d8bbbaed",
+  "max_steps": 800,
+  "workspace": "ai2/oe-agents-holmes",
+  "name": "stevenc-search-agent-sec-001-3-mask",
+  "model": "Qwen/Qwen3.5-4B",
+  "judge_model": "Qwen/Qwen3.8-27B",
+  "inference": {
+    "gpu_memory_utilization": 0.85,
+    "api_server_count": 4,
+    "enable_prefix_caching": true,
+    "server": {
+      "host": "127.0.0.1",
+      "port": 8000
+    },
+    "model": {
+      "name": "Qwen/Qwen3.5-4B",
+      "max_model_len": 131072,
+      "dtype": "bfloat16",
+      "tool_call_parser": "qwen3_coder",
+      "reasoning_parser": "qwen3"
+    },
+    "parallel": {
+      "tp": 1,
+      "dp": 4
+    },
+    "vllm_extra": {
+      "language_model_only": true,
+      "mamba_ssm_cache_dtype": "float32"
+    },
+    "env_vars": {
+      "VLLM_ATTENTION_BACKEND": "FLASH_ATTN",
+      "VLLM_USE_TRITON_FLASH_ATTN": "1"
+    }
+  },
+  "environment": {
+    "id": "search_agent.environment",
+    "args": {
+      "dataset": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/train.jsonl",
+      "split": "train",
+      "search_server_url": "http://127.0.0.1:1212/search",
+      "terminal_server_url": "http://127.0.0.1:1212/terminal",
+      "local_search_model_path": "localsearch:sec-finance",
+      "terminal_truncation": 10000,
+      "webterminal_max_content_length": 64000,
+      "judge_model_path": "Qwen/Qwen3.8-27B",
+      "judge_server_url": "http://127.0.0.1:1212/v1",
+      "judge_timeout": 240,
+      "judge_max_retries": 5,
+      "judge_mode": "extract_then_judge",
+      "judge_policy_model": "Qwen/Qwen3.5-4B",
+      "judge_seed": 42,
+      "judge_prompts_path": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/judge-prompts.json",
+      "timeout": 65,
+      "max_retries": 3,
+      "max_tool_calls": 150,
+      "max_turns": 151,
+      "tool_stderr_penalty": 0.05,
+      "missing_final_answer_penalty": -1.0,
+      "token_budget_warning_fraction": 0.1,
+      "turn_budget_warning_fraction": 0.1,
+      "prompt": {
+        "template_path": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/prompt.json",
+        "final_warning_path": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/final-warning.txt"
+      },
+      "tools": {
+        "search": {
+          "interface": "query_only",
+          "num_results": 10,
+          "description_path": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/search-description.txt"
+        },
+        "webterminal": {
+          "description_path": "/weka/stevenc/prime-rl/.runtime/launches/54e53a8df3dd493daca586816c57d6d1/source/configs/experiments/search-agent-sec-001-3/webterminal-description.txt"
+        }
+      }
+    },
+    "extra_env_kwargs": {
+      "max_total_completion_tokens": 131072
+    }
+  },
+  "retrieval_backend": "literegistry",
+  "renderer": {
+    "name": "qwen3.5",
+    "enable_thinking": true,
+    "thinking_retention": "tool_cycle"
+  },
+  "seq_len": 131072,
+  "max_completion_tokens": 32768,
+  "checkpoint": "/weka/stevenc/prime-rl/outputs/search-agent-sec-001-3-mask/weights/step_120",
+  "step": 120,
+  "state": "/weka/stevenc/prime-rl/outputs/search-agent-sec-001-3-mask/evaluations/step_120",
+  "contract_origin": {
+    "kind": "saved_sec_environment_with_h100_dp4_runtime",
+    "source_config": "/weka/oe-adapt-default/stevenc/prime-rl/outputs/search-agent-sec-001-3-mask/evaluations/step_120/config.json",
+    "runtime_config": "/weka/oe-adapt-default/stevenc/prime-rl/configs/evaluations/contracts/001-3-step660-h100-dp4/config.json",
+    "note": "Same saved SEC prompt, tools, renderer, and budgets for base and trained checkpoints; live-web FinSearchComp with separate grading."
+  }
+}

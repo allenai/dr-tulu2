@@ -1,0 +1,6 @@
+*.sif
+*.tar
+**/__pycache__/
+*.egg-info/
+build/
+.venv/

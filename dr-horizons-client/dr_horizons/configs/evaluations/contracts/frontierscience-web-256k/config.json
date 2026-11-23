@@ -1,0 +1,134 @@
+{
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "min_p": 0.0,
+    "max_completion_tokens": 32768,
+    "extra_body": {
+      "presence_penalty": 0.0,
+      "repetition_penalty": 1.0
+    }
+  },
+  "recall_reference": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/inputs/a1ca00d7fb6ba9ccdf0314bc49a364d696ef260afd71b7da498b9daa79efd5a2-validation-retrieval.jsonl",
+  "support_dir": "/weka/stevenc/tmax/lucene_files",
+  "dataset": "/weka/stevenc/prime-rl/configs/experiments/search-agent-frontier-science-001/validation.jsonl",
+  "corpus": "/weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/corpus-offset-index.sqlite",
+  "index": "/weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/bm25_legacy",
+  "count": 200,
+  "concurrency": 16,
+  "interval": 20,
+  "benchmark": "frontier-science-rubrics",
+  "evaluation_kind": "validation",
+  "scope": "validation",
+  "root": "/weka/stevenc/prime-rl-sources/1aaa45d818b34b16ea9ec4b4f002a9501039ecb5060bab54eca3dbfb844f871e/source",
+  "output_dir": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2",
+  "run_id": "41cf4a176a28427eabd047fbb004f681",
+  "input_manifest": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/submissions/5bb20df66d414aa0ad29bed407d131ce/manifest.json",
+  "max_steps": 800,
+  "workspace": "ai2/oe-agents-holmes",
+  "name": "stevenc-search-agent-frontier-science-001-r2",
+  "model": "Qwen/Qwen3.5-4B",
+  "judge_model": "Qwen/Qwen3.8-27B",
+  "judge_response_extraction": "final-content",
+  "inference": {
+    "gpu_memory_utilization": 0.85,
+    "api_server_count": 4,
+    "enable_prefix_caching": true,
+    "server": {
+      "host": "127.0.0.1",
+      "port": 8000
+    },
+    "model": {
+      "name": "Qwen/Qwen3.5-4B",
+      "max_model_len": 262144,
+      "dtype": "bfloat16",
+      "tool_call_parser": "qwen3_coder",
+      "reasoning_parser": "qwen3"
+    },
+    "parallel": {
+      "tp": 1,
+      "dp": 4
+    },
+    "vllm_extra": {
+      "language_model_only": true,
+      "mamba_ssm_cache_dtype": "float32"
+    },
+    "env_vars": {
+      "VLLM_ATTENTION_BACKEND": "FLASH_ATTN",
+      "VLLM_USE_TRITON_FLASH_ATTN": "1"
+    }
+  },
+  "environment": {
+    "id": "search_agent.environment",
+    "args": {
+      "dataset": "/weka/stevenc/prime-rl/configs/experiments/search-agent-frontier-science-001/train.jsonl",
+      "split": "train",
+      "search_server_url": "http://127.0.0.1:1212/search",
+      "terminal_server_url": "http://127.0.0.1:1212/terminal",
+      "local_search_model_path": "localsearch:frontier-science",
+      "terminal_truncation": 10000,
+      "webterminal_max_content_length": 64000,
+      "judge_model_path": "Qwen/Qwen3.8-27B",
+      "judge_server_url": "http://127.0.0.1:1212/v1",
+      "judge_timeout": 240,
+      "judge_max_retries": 3,
+      "judge_max_concurrent_requests": 16,
+      "judge_mode": "grouped_rubrics",
+      "timeout": 65,
+      "max_retries": 3,
+      "max_tool_calls": 150,
+      "max_turns": 151,
+      "tool_stderr_penalty": 0.05,
+      "missing_final_answer_penalty": -1.0,
+      "token_budget_warning_fraction": 0.1,
+      "turn_budget_warning_fraction": 0.1,
+      "judge_prompts_path": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/inputs/ba19e8eda928c9ad08392d608adb6107a85daee0e95bfab1f285527d63400daa-judge-prompts.json",
+      "prompt": {
+        "template_path": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/inputs/f49da799caf0cc7d0536f2c40c6183f9b2c7e314065e41716641c6a5675ae348-prompt.json",
+        "final_warning_path": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/inputs/ea0d50b3cc68a8d87b12b96528e17e5c582b94d061c26d0d917fe4999f5965fe-final-warning.txt"
+      },
+      "tools": {
+        "search": {
+          "interface": "query_only",
+          "num_results": 10,
+          "description_path": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/inputs/e8618c2ab3d903b2399eef62aaeaffabf438d64ba65fad06457fb902f8ddbe3d-search-description.txt"
+        },
+        "webterminal": {
+          "description_path": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/inputs/f01384f74eb23b57aff174d0b2a110d932a19400479fff6bb6fb86a1d5746de9-webterminal-description.txt"
+        }
+      },
+      "judge_sampling": {
+        "temperature": 0.0,
+        "enable_thinking": false,
+        "max_completion_tokens": 8192
+      }
+    },
+    "extra_env_kwargs": {
+      "max_total_completion_tokens": 262144,
+      "max_seq_len": 262144
+    }
+  },
+  "retrieval_backend": "literegistry",
+  "renderer": {
+    "name": "qwen3.5",
+    "enable_thinking": true,
+    "thinking_retention": "tool_cycle"
+  },
+  "seq_len": 262144,
+  "max_completion_tokens": 32768,
+  "checkpoint": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/weights/step_60",
+  "step": 60,
+  "state": "/weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/evaluations/step_60",
+  "contract_origin": {
+    "environment": "/weka/oe-adapt-default/stevenc/prime-rl/outputs/search-agent-frontier-science-001-r2/evaluations/step_60/config.json",
+    "inference_runtime": "/weka/oe-adapt-default/stevenc/prime-rl/configs/evaluations/contracts/sec-001-3-mask-finsearchcomp/config.json",
+    "purpose": "Shared live-web FrontierScience actor contract for base, science step 60, and original 001 step 750; generation only.",
+    "generation_budget_override": {
+      "total_completion_tokens": 262144,
+      "max_context_tokens": 262144,
+      "per_response_completion_tokens": 32768,
+      "requested": "2026-10-04: use 256K rather than 128K for this inference wave"
+    }
+  }
+}
