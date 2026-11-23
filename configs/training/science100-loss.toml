@@ -1,0 +1,10 @@
+# Loss section for a Prime-RL training recipe based on 171c669da.
+# Apply dppo-ratio-cap.patch to that checkout before using this section.
+[trainer.loss]
+type = "default"
+aggregation = "group_token_mean"
+kl_tau = 0.0
+dppo_mask_low = 0.2
+dppo_mask_high = 0.2
+# Science100 disabled the cap. The capped-importance experiment used 5.0.
+dppo_ratio_cap = 0.0

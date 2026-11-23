@@ -1,0 +1,54 @@
+Bootstrap: docker
+From: rust:1.83-bookworm
+Stage: xsv
+
+%post
+    export CARGO_HOME=/usr/local/cargo RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
+    /usr/local/cargo/bin/cargo install xsv --version 0.13.0 --locked --root /opt/xsv
+
+Bootstrap: docker
+From: eclipse-temurin:21-jdk-jammy
+Stage: java
+
+Bootstrap: docker
+From: python:3.12-slim-bookworm
+Stage: services
+
+%files from xsv
+    /opt/xsv/bin/xsv /usr/local/bin/xsv
+
+%files from java
+    /opt/java/openjdk /opt/java/openjdk
+
+%files
+    pyproject.toml /app/pyproject.toml
+    THIRD_PARTY_NOTICES /app/THIRD_PARTY_NOTICES
+    requirements.txt /app/requirements.txt
+    install_scripts /app/install_scripts
+    dr_horizons /app/dr_horizons
+    eval.sh /app/eval.sh
+
+%post
+    export PATH=/opt/java/openjdk/bin:/usr/local/bin:$PATH JAVA_HOME=/opt/java/openjdk
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates coreutils curl gawk git grep jq libgomp1 pandoc ripgrep sed
+    rm -rf /var/lib/apt/lists/*
+    cd /app
+    pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch==2.9.1'
+    pip install --no-cache-dir 'literegistry[bm25]==1.0.63' uv==0.12.22
+    pip install --no-cache-dir --no-deps .
+    python -m venv /opt/eval
+    VIRTUAL_ENV=/opt/eval UV_NO_CACHE=1 ./install_scripts/install_prime_rl_fork.sh
+    UV_NO_CACHE=1 uv pip install --python /opt/eval/bin/python -r requirements.txt .
+
+%environment
+    export JAVA_HOME=/opt/java/openjdk
+    export PATH=/opt/java/openjdk/bin:/usr/local/bin:$PATH
+    export DR_HORIZONS_EVAL_PYTHON=/opt/eval/bin/python
+    export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+%test
+    /opt/eval/bin/python -c "from dr_horizons.eval.generate import generate; from dr_horizons.eval.grade import main"
+
+%runscript
+    exec python -m uvicorn dr_horizons.services.bm25_server:create_app --factory --host 127.0.0.1 --port 8000 "$@"
