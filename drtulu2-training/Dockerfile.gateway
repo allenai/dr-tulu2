@@ -1,0 +1,11 @@
+FROM python:3.12-slim-bookworm
+COPY drtulu2-training/requirements-services.txt /tmp/requirements-services.txt
+COPY drtulu2-training/install_scripts/install_services.sh /tmp/install_services.sh
+RUN sh /tmp/install_services.sh
+WORKDIR /app
+COPY drtulu2-training/gateway.py ./gateway.py
+COPY drtulu2-client/drtulu2/services/terminal_app.py ./drtulu2/services/terminal_app.py
+USER nobody
+EXPOSE 8080
+ENTRYPOINT ["python", "-m", "uvicorn", "gateway:create_app", "--factory", "--host", "0.0.0.0"]
+CMD ["--port", "8080"]

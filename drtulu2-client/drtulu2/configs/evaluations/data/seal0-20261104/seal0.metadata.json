@@ -1,0 +1,28 @@
+{
+  "benchmark": "seal0",
+  "source": "vtllms/sealqa",
+  "config": "seal_0",
+  "revision": "0e75db526ad93dd039714897b7631afc03510e30",
+  "release_modified": "2026-11-04T17:57:06Z",
+  "count": 111,
+  "sha256": "256fa4e1f94c2587ec5a6a9ac798c3599eb5ecb84755eb1e8b7f5c9e792ea4a2",
+  "based_on": {
+    "file": "../text-benchmarks-20261023/seal0.jsonl",
+    "sha256": "3f7ad4f562d6c67544b591be491ca9535f30b02ee72cb3de353ba8e591b1bbda"
+  },
+  "answers_changed": [
+    "seal0-0003",
+    "seal0-0004",
+    "seal0-0006",
+    "seal0-0009",
+    "seal0-0020",
+    "seal0-0022",
+    "seal0-0075",
+    "seal0-0083",
+    "seal0-0085",
+    "seal0-0089",
+    "seal0-0090",
+    "seal0-0100"
+  ],
+  "note": "Ids, questions and order equal the based_on file; only the listed answers (and their effective_year) differ. Changed rows keep the earlier answer in answer_20261023."
+}

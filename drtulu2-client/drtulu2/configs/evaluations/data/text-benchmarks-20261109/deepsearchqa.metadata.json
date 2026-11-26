@@ -1,0 +1,33 @@
+{
+  "benchmark": "deepsearchqa",
+  "source": "rl-rag-2/deepsearchqa",
+  "config": null,
+  "split": "train",
+  "count": 900,
+  "source_count": 900,
+  "excluded_count": 0,
+  "excluded_ids": [],
+  "answer_type_counts": {
+    "Single Answer": 316,
+    "Set Answer": 584
+  },
+  "problem_category_counts": {
+    "Politics & Government": 148,
+    "Media & Entertainment": 29,
+    "Education": 94,
+    "Geography": 95,
+    "Other": 65,
+    "Health": 92,
+    "Science": 90,
+    "Finance & Economics": 132,
+    "History": 44,
+    "Sports": 20,
+    "Travel": 36,
+    "Current Events": 3,
+    "Arts": 26,
+    "Technology": 22,
+    "Linguistics": 1,
+    "Biology": 2,
+    "Arts & Entertainment": 1
+  }
+}

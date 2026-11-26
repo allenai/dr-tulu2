@@ -1,0 +1,12 @@
+{
+  "benchmark": "hscodecomp",
+  "source": "ATH-MaaS/HSCodeComp",
+  "config": null,
+  "split": "test",
+  "filter": "all 632 products; answer is the 10-digit US HS code (text fields only, as released)",
+  "revision": "ce9119795acef4ca537b2175e10a3feb7a0ecae9",
+  "count": 632,
+  "source_count": 632,
+  "excluded_count": 0,
+  "excluded_ids": []
+}
