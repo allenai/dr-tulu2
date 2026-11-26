@@ -1,0 +1,53 @@
+# Exercise the single-node RL loop with the bundled Verifiers reverse-text task.
+max_steps = 2
+seq_len = 2048
+clean_output_dir = false
+
+[deployment]
+type = "single_node"
+gpus_per_node = 2
+num_train_gpus = 1
+num_infer_gpus = 1
+
+[model]
+name = "Qwen/Qwen3.5-4B"
+
+[trainer.optim]
+lr = 4e-6
+
+[trainer.loss]
+aggregation = "group_token_mean"
+kl_tau = 0.0
+dppo_mask_low = 0.2
+dppo_mask_high = 0.2
+
+[orchestrator]
+batch_size = 4
+group_size = 2
+
+[orchestrator.train.sampling]
+max_completion_tokens = 128
+
+[[orchestrator.train.source]]
+name = "reverse-text"
+
+[orchestrator.train.source.env.taskset]
+id = "reverse-text-v1"
+
+[orchestrator.train.source.env.agent.harness]
+id = "null"
+
+[orchestrator.train.source.env.agent.runtime]
+type = "subprocess"
+
+[orchestrator.renderer]
+name = "qwen3.5"
+
+[inference.model]
+max_model_len = 2048
+
+[inference.vllm_extra]
+language_model_only = true
+
+[ckpt]
+interval = 2

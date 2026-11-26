@@ -1,0 +1,57 @@
+services:
+  redis:
+    image: drtulu2-gateway:local
+    volumes: [head-state:/state]
+    entrypoint: ["literegistry", "redis"]
+    command: ["--runtime=local", "--foreground=True", "--port=6379", "--advertise_host=redis", "--head_registry=${HEAD_REGISTRY:-sqlite:///state/head.sqlite3}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+  gateway:
+    build:
+      context: ..
+      dockerfile: drtulu2-training/Dockerfile.gateway
+    image: drtulu2-gateway:local
+    volumes: [head-state:/state]
+    environment:
+      REGISTRY_PATH: head+${HEAD_REGISTRY:-sqlite:///state/head.sqlite3}
+      LOCAL_SEARCH_SERVICE_NAME: "${LOCAL_SEARCH_SERVICE_NAME:-}"
+      TIMEOUT: "800"
+      JUDGE_TIMEOUT: "800"
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-1212}:8080"
+  terminal:
+    image: drtulu2-gateway:local
+    volumes: [head-state:/state]
+    deploy:
+      replicas: ${TERMINAL_REPLICAS:-32}
+    entrypoint: ["python", "-m", "uvicorn", "drtulu2.services.terminal_app:create_terminal_app", "--factory"]
+    command: ["--host", "0.0.0.0", "--port", "1213"]
+    environment:
+      DRTULU2_SERVICE_PORT: "1213"
+      DRTULU2_ADVERTISE_CONTAINER_IP: "1"
+      DRTULU2_TERMINAL_REGISTRY: head+${HEAD_REGISTRY:-sqlite:///state/head.sqlite3}
+      TERMINAL_MAX_INPUT_CHARS: "${TERMINAL_MAX_INPUT_CHARS:-33554432}"
+    depends_on:
+      redis:
+        condition: service_healthy
+  search:
+    profiles: ["web"]
+    image: drtulu2-gateway:local
+    volumes: [head-state:/state]
+    hostname: search
+    entrypoint: ["python", "-m", "literegistry.services.search_server"]
+    command: ["--host=0.0.0.0", "--port=1214", "--registry=head+${HEAD_REGISTRY:-sqlite:///state/head.sqlite3}", "--cache_ttl=0"]
+    environment:
+      - SERPER_API_KEY
+      - JINA_API_KEY
+    depends_on:
+      redis:
+        condition: service_healthy
+volumes:
+  head-state: {}

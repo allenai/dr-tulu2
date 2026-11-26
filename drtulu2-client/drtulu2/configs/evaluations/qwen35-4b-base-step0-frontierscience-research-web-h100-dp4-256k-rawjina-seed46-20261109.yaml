@@ -1,0 +1,43 @@
+source_validation: contracts/frontierscience-002-web-h100-dp4-256k/config.json
+checkpoint: /weka/oe-adapt-default/stevenc/prime-rl/outputs/models/qwen3.5-4b-base/weights/step_0
+dataset: data/frontierscience-research.jsonl
+output_dir: /weka/oe-adapt-default/stevenc/prime-rl/outputs/benchmarks/qwen35-4b-base-step0-frontierscience-research-web-h100-dp4-256k-rawjina-seed46-20261109
+name: qwen35-4b-base-step0-frontierscience-research-web-h100-dp4-256k-rawjina-seed46-20261109
+benchmark: frontierscience
+benchmark_split: research
+search_backend: web
+serper_secret: stevenc_SERPER_API_KEY
+jina_secret: JINA_API_KEY
+workspace: ai2/oe-agents
+cluster: ai2/jupiter
+concurrency: 64
+priority: urgent
+min_runtime_seconds: 3600
+native_grading: false
+auto_resume: true
+execution:
+  mode: data_parallel
+  gpu_count: 4
+  client_pool_size: 1
+  host_networking: false
+  seed: 46
+  expected_gpu_name: NVIDIA H100 80GB HBM3
+  required_log_messages:
+  - Using FLASH_ATTN attention backend
+  - Using FlashInfer GDN prefill kernel
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_completion_tokens: 32768
+  extra_body:
+    presence_penalty: 1.5
+    repetition_penalty: 1.0
+web_cache: true
+web_cache_dir: /weka/oe-adapt-default/stevenc/cache/prime-rl/web/v2
+web_jina_return_format: default
+web_resolve_google_links: true
+web_blocked_domains:
+- huggingface.co
+- hf.co

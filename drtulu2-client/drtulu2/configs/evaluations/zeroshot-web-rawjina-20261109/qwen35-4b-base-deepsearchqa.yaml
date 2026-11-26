@@ -1,0 +1,83 @@
+source_validation: ../frontier-science-003-sec480-web-hfonly-20261106/contracts/step100/config.json
+checkpoint: ../../../outputs/models/qwen3.5-4b-base/weights/step_0
+dataset: ../data/text-benchmarks-20261109/deepsearchqa.jsonl
+output_dir: ../../../outputs/benchmarks/zeroshot-web-rawjina-20261109/qwen35-4b-base-deepsearchqa
+name: qwen35-4b-base-deepsearchqa-web-rawjina-20261109
+benchmark: deepsearchqa
+search_backend: web
+serper_secret: stevenc_SERPER_API_KEY
+jina_secret: JINA_API_KEY
+workspace: ai2/oe-agents
+cluster: ai2/jupiter
+concurrency: 32
+priority: urgent
+min_runtime_seconds: 3600
+native_grading: false
+auto_resume: true
+web_cache: true
+web_cache_dir: /weka/stevenc/cache/prime-rl/web/v2
+web_jina_return_format: default
+web_blocked_domains:
+- huggingface.co
+- hf.co
+- agriturismoasciano.it
+- apocapoc.cat
+- artefloralandaluz.es
+- bavyboxing.fr
+- kualainnovate.my
+- piccadillysix.ch
+- virexglobal.info
+web_blocked_github_repos:
+- alexander-hanel/rogue-agents-data
+- bingreeky/JIT
+- castorini/agent-plus
+- christopherwoodall/silent-locus
+- christopherwoodall/swarm-forensics
+- dayoon-ko/illusory_completion
+- edzq/TraceFusion-Bench
+- fmgarcia/Curso_Python_IA_nov25
+- fx-integral/academia-archives
+- harnyx/harnyx
+- hotelll/AI-starship
+- nhahub/NHA-4-177
+- NVIDIA-NeMo/Gym
+- openai-on-aws/benchmarks-openai
+- Parcha-ai/benchmarks
+- qhjqhj00/cabeza
+- roseyish/DSQA-EDA
+- VectorInstitute/eval-agents
+- XuZhao0/fineverify
+- ZiadElzahar/depi-chatbot
+web_blocked_url_prefixes:
+- kaggle.com/datasets/deepmind/deepsearchqa
+- kaggle.com/benchmarks/google/dsqa
+- gist.github.com/anshultomar746
+- gist.githubusercontent.com/anshultomar746
+- hub.harborframework.com/datasets/kgmon/deepsearchqa
+- nexttoken.co/research/nextsearch-1
+web_blocked_hf_datasets: []
+web_blocked_arxiv_ids: []
+execution:
+  mode: data_parallel
+  gpu_count: 4
+  tensor_parallel_size: 1
+  seed: 0
+  client_pool_size: 1
+  client_endpoint: server
+  host_networking: false
+  expected_gpu_name: NVIDIA H100 80GB HBM3
+  required_log_messages:
+  - Using FLASH_ATTN attention backend
+  - Using FlashInfer GDN prefill kernel
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_completion_tokens: 32768
+  extra_body:
+    presence_penalty: 1.5
+    repetition_penalty: 1.0
+web_resolve_google_links: true
+web_resolve_max_concurrent_requests: 64
+performance_monitor: true

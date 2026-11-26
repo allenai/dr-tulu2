@@ -1,0 +1,10 @@
+{
+  "benchmark": "seal0",
+  "source": "vtllms/sealqa",
+  "config": "seal_0",
+  "split": "test",
+  "count": 111,
+  "source_count": 111,
+  "excluded_count": 0,
+  "excluded_ids": []
+}

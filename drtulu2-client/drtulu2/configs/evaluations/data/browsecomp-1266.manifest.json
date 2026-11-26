@@ -1,0 +1,21 @@
+{
+  "benchmark": "browsecomp",
+  "count": 1266,
+  "source": "https://huggingface.co/datasets/rl-rag-2/browsecomp",
+  "source_revision": "25455d7557168db0d03333c02d7648e9b4ca8a57",
+  "source_split": "train",
+  "source_file": "data/train-00000-of-00001.parquet",
+  "source_sha256": "32078880ec6d7ea974405f374c08641aab1961cd22770e3c5dea5c9605970ea7",
+  "source_bytes": 455556,
+  "dataset": "browsecomp-1266.jsonl",
+  "dataset_sha256": "ced9acf39df07763d57322e93ebff836a51ee786307b074f0509de2881c3a559",
+  "dataset_bytes": 827508,
+  "field_mapping": {
+    "id": "id",
+    "question": "question",
+    "answer": "answer"
+  },
+  "row_order": "source Parquet order",
+  "text_normalization": "none",
+  "builder": "tmp/build_browsecomp.py"
+}

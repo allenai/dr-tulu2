@@ -1,0 +1,11 @@
+Bootstrap: dockerfile
+From: {{ checkout }}
+Filename: Dockerfile.cuda
+BuildArgs: VERIFIERS_PRETEND_VERSION=0.2.2.dev49 RENDERERS_PRETEND_VERSION=0.1.9.dev10
+
+%files
+    configs /opt/drtulu2/configs
+    run_training.sh /usr/local/bin/run_training.sh
+
+%runscript
+    exec /app/docker-entrypoint.sh "$@"

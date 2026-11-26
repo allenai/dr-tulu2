@@ -1,4 +1,65 @@
-# DR-Horizons
+# DR Tulu 2: Scaling Simulated Environments for Deep Research Agents
 
-- [Evaluation client](dr-horizons-client/) — run evaluations with vLLM, search, and terminal tools using Docker or Apptainer.
-- [Training](dr-horizons-training/) — find the run configs and follow the training image and installation work.
+[Paper]() · [Models & datasets]() · [Blog post]()
+
+[Quick start](#quick-start) · [Evaluation guide](drtulu2-client/README.md) · [Training guide](drtulu2-training/README.md) · [Release recipes](drtulu2-training/configs/)
+
+This is the official repository for **DR Tulu 2**. The research agent is based on Qwen3.5-4B. The agent searches for evidence, opens documents, and uses terminal commands to inspect passages before answering. It can work with a local corpus or search the live web.
+
+<div align="center">
+  <a href="assets/method-overview.pdf"><img src="assets/method-overview.png" alt="DR Tulu 2 method overview" width="800"></a>
+</div>
+
+## Overview
+
+- **Evaluation client.** A Verifiers environment connects the model served by vLLM to search and terminal tools. The client generates answers, records tool calls, and grades BrowseComp-Plus runs. [Client guide](drtulu2-client/README.md)
+- **RL training.** The training directory contains the Prime-RL image build, the three release recipes, and multi-node launchers for Slurm and Beaker. [Training guide](drtulu2-training/README.md)
+
+## Quick start
+
+From the repository root, start the search service with Docker and the bundled demo corpus:
+
+```bash
+./drtulu2-client/quickstart_docker.sh
+```
+
+Once the service is ready, send a query from another shell. The matching document includes a title, URL, and passage about astronomy.
+
+```bash
+curl -fsS http://127.0.0.1:1214/search \
+  -H 'Content-Type: application/json' \
+  -d '{"mode":"query","query":"astronomy","num_results":1}'
+```
+
+With the demo service running, use the [client Python environment](drtulu2-client/README.md#local-python-install) from the repository root to call the harness directly:
+
+```python
+from drtulu2 import load_environment
+
+base_url = "http://127.0.0.1:1214"  # Use your service address for a remote deployment.
+env = load_environment(
+    "drtulu2-client/tests/demo-questions.jsonl",
+    search_server_url=f"{base_url}/search",
+    terminal_server_url=f"{base_url}/terminal",
+)
+result = await env.webterminal("browse https://example.org/stars | rg -i galaxies")
+print(result)
+```
+
+The harness fetches the demo page and returns the line containing “galaxies”.
+
+## Running evaluations
+
+For BrowseComp-Plus, serve the checkpoint with vLLM, start the tools with the benchmark corpus and its BM25 index, then run `eval.sh generate` and `eval.sh grade`. The evaluation guide includes a 32-question example for Docker and Apptainer. GPT-4.1 grading uses `OPENAI_API_KEY`. For live web runs, the search worker also needs `SERPER_API_KEY` for queries and `JINA_API_KEY` for page fetches. [Evaluation guide](drtulu2-client/README.md) · [Benchmark configs](drtulu2-client/drtulu2/configs/README.md)
+
+## Training
+
+The release follows a three-stage checkpoint sequence. BrowseComp step 400 initializes SEC100, SEC100 step 200 initializes Science100, and Science100 step 100 is the final evaluation checkpoint.
+
+| Stage | Starting policy | Selected checkpoint |
+| --- | --- | --- |
+| [BrowseComp](drtulu2-training/configs/browsecomp.toml) | Qwen3.5-4B | Step 400 |
+| [SEC100](drtulu2-training/configs/sec100.toml) | BrowseComp step 400 | Step 200 |
+| [Science100](drtulu2-training/configs/science100.toml) | SEC100 step 200 | Step 100 |
+
+For image builds, tool service setup, and cluster submission commands, see the [training guide](drtulu2-training/README.md).
