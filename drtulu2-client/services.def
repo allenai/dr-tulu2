@@ -22,7 +22,6 @@ Stage: services
 
 %files
     pyproject.toml /app/pyproject.toml
-    THIRD_PARTY_NOTICES /app/THIRD_PARTY_NOTICES
     requirements.txt /app/requirements.txt
     install_scripts /app/install_scripts
     drtulu2 /app/drtulu2

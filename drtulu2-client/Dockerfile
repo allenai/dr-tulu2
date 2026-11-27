@@ -19,7 +19,7 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 RUN pip install --no-cache-dir 'literegistry[bm25]==1.0.63'
 
 WORKDIR /app
-COPY pyproject.toml THIRD_PARTY_NOTICES ./
+COPY pyproject.toml ./
 COPY drtulu2 ./drtulu2
 RUN pip install --no-cache-dir --no-deps .
 # Keep the fork's eval dependencies isolated from Pyserini in the same CPU image.
