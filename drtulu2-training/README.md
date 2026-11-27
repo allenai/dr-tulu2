@@ -18,38 +18,49 @@ docker run --rm --gpus all drtulu2-training:local trainer --help
 apptainer exec --nv drtulu2-training.sif /app/.venv/bin/trainer --help
 ```
 
-## Run a two-GPU training smoke test
+## Run Steven’s BrowseComp recipe on one node
 
-Use [configs/testing/two-gpu.toml](configs/testing/two-gpu.toml) after building the training image. Prime-RL launches inference on the first visible GPU, the trainer on the second, and the orchestrator on the CPU. The Qwen3.5-4B policy runs two training steps on the bundled reverse-text task, with two prompts per batch and two rollouts per prompt. The task supplies its own reward. The first run needs access to the model and task data.
+The [two-GPU recipe](configs/testing/two-gpu.toml) runs two optimizer steps of [Steven’s BrowseComp training run](configs/browsecomp.toml). One GPU serves Qwen3.5-4B and one trains it. Each batch has two questions and two rollouts per question, with an 8,192-token context. The recipe uses the release training questions, webterminal prompt, search tools, and model-judged reward.
 
-**Docker**. From this directory, choose a fresh output directory. Use GPUs allocated to your job.
+Start the [training services](#training-services) on the node and register the BrowseComp search worker (`localsearch:bc-rl-v1`) and judge (`Qwen/Qwen3.8-27B`) with the gateway on port 1212. The two GPUs are for policy training and inference. The judge needs its own endpoint.
+
+From `drtulu2-training/`, point `HANDOFF` to Steven’s Prime-RL checkout at `47e090f99` including its bundled LiteRegistry tool client. The examples mount the checkout at the path used by the release recipe for the questions and prompts.
 
 ```bash
-run_dir=$(mktemp -d "$PWD/two-gpu-run.XXXXXX")
-docker run --rm --gpus '"device=0,1"' --ipc=host \
+export HANDOFF=/absolute/path/to/stevens/prime-rl
+handoff_mount=/weka/stevenc/prime-rl
+env_path="$handoff_mount/environments/search_agent:$handoff_mount/packages/prime-rl-common/src:$handoff_mount/deps/literegistry/literegistry_tool_client/src"
+run_dir=$(mktemp -d "$PWD/browsecomp-run.XXXXXX")
+```
+
+**Docker** (GPUs 0 and 1 on the allocated node)
+
+```bash
+docker run --rm --gpus '"device=0,1"' --ipc=host --network=host \
   --user "$(id -u):$(id -g)" -e HOME=/runs -e WANDB_MODE=disabled \
+  -e PYTHONPATH="$env_path" -v "$HANDOFF:$handoff_mount:ro" \
   -v "$run_dir:/runs" drtulu2-training:local \
   run_training.sh /opt/drtulu2/configs/testing/two-gpu.toml /runs/output
 ```
 
-**Apptainer**. Inside a two-GPU allocation:
+**Apptainer** (inside a two-GPU allocation)
 
 ```bash
-run_dir=$(mktemp -d "$PWD/two-gpu-run.XXXXXX")
-WANDB_MODE=disabled apptainer run --nv --pwd /app --bind "$run_dir:/runs" \
-  drtulu2-training.sif run_training.sh /opt/drtulu2/configs/testing/two-gpu.toml /runs/output
+apptainer run --nv --pwd /app --env WANDB_MODE=disabled --env PYTHONPATH="$env_path" \
+  --bind "$HANDOFF:$handoff_mount:ro,$run_dir:/runs" drtulu2-training.sif \
+  run_training.sh /opt/drtulu2/configs/testing/two-gpu.toml /runs/output
 ```
 
-Inspect `$run_dir/output/logs/` for the trainer, inference, and orchestrator logs. Append `--dry-run` to resolve the component configs without starting workers. Use a fresh output directory for the subsequent training run. This smoke test exercises the RL loop independently of the DR Tulu 2 search environment and judge.
+Append `--dry-run` to either command to resolve the component configs. Use a fresh output directory for training. The trainer, inference, and orchestrator logs are under `$run_dir/output/logs/`.
 
 ## Submit multi-node training
 
-Run the launchers from `drtulu2-training/` with Bash on the submission host. Slurm uses Taplo and jq. Beaker uses the Beaker CLI and Mike Farah’s yq v4. Start with [the two-node test recipe](configs/testing/two-node.toml): one trainer GPU on one node, one inference GPU on the other, two optimizer steps. The Beaker workload YAML declares the allocation. Slurm reads it from the TOML. Add `--dry-run` to preview the allocation and command. Remove it to submit.
+Run the launchers from `drtulu2-training/` with Bash on the submission host. Slurm uses Taplo and jq. Beaker uses the Beaker CLI and Mike Farah’s yq v4. Start with [the two-node test recipe](configs/testing/two-node.toml): the same BrowseComp workload with one trainer GPU on one node and one inference GPU on the other. Provide the same handoff environment, tools, and judge as in the single-node example. The Beaker workload YAML declares the allocation. Slurm reads it from the TOML. Add `--dry-run` to preview the allocation and command. Remove it to submit.
 
 **Slurm with Apptainer**
 
 ```bash
-./deploy_slurm.sh configs/testing/two-node.toml "$SHARED/runs/toy-01" \
+./deploy_slurm.sh configs/testing/two-node.toml "$SHARED/runs/browsecomp-01" \
   --image "$SHARED/images/drtulu2-training.sif" --partition "$PARTITION" --time 01:00:00
 ```
 
@@ -59,7 +70,7 @@ Set `SHARED` to a filesystem visible at the same absolute path on all nodes. Slu
 
 ```bash
 export BEAKER_TRAINING_IMAGE='your-built-image-id'
-./deploy_beaker.sh configs/testing/two-node.toml "/weka/$USER/runs/toy-01" --dry-run
+./deploy_beaker.sh configs/testing/two-node.toml "/weka/$USER/runs/browsecomp-01" --dry-run
 ```
 
 The Beaker training defaults follow [Steven’s release manifest](https://github.com/wu-ming233/prime-rl/blob/47e090f99/configs/experiments/search-agent-science100-legacy-bf16-mask400-sec200/run.yaml): Holmes, workspace `ai2/oe-agents-holmes`, budget `ai2/oe-omai`, urgent priority, eight-hour minimum runtime, and `oe-adapt-default` at `/weka`. For online W&B logging, add your workspace secret reference to the workload YAML. The standalone training task expects separately deployed tool and judge services. Steven’s coupled service recovery and three-retry policy require a lifecycle controller; this launcher uses fresh runs with automatic resume disabled.
