@@ -9,5 +9,5 @@ trap 'rm -rf -- "$checkout"' EXIT
 docker build -f "$checkout/Dockerfile.cuda" -t drtulu2-prime-rl:171c669da \
     --build-arg VERIFIERS_PRETEND_VERSION=0.2.2.dev49 \
     --build-arg RENDERERS_PRETEND_VERSION=0.1.9.dev10 "$checkout"
-docker build -t "${1:-drtulu2-training:local}" "$context"
+docker build -f "$context/Dockerfile" -t "${1:-drtulu2-training:local}" "$context/.."
 docker build -f "$context/Dockerfile.gateway" -t drtulu2-gateway:local "$context/.."

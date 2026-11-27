@@ -80,10 +80,10 @@ enable_thinking = true
 name = "bc-rl-v1-webterminal-train"
 
 [orchestrator.train.source.legacy]
-id = "search_agent.environment"
+id = "drtulu2.training.environment"
 
 [orchestrator.train.source.legacy.args]
-dataset = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001/train.jsonl"
+dataset = "/opt/drtulu2/data/browsecomp-train.jsonl"
 split = "train"
 search_server_url = "http://127.0.0.1:1212/search"
 terminal_server_url = "http://127.0.0.1:1212/terminal"
@@ -107,16 +107,16 @@ token_budget_warning_fraction = 0.1
 turn_budget_warning_fraction = 0.1
 
 [orchestrator.train.source.legacy.args.prompt]
-template_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/prompt.json"
-final_warning_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/final-warning.txt"
+template_path = "experiments/search-agent-001-3/prompt.json"
+final_warning_path = "experiments/search-agent-001-3/final-warning.txt"
 
 [orchestrator.train.source.legacy.args.tools.search]
 interface = "query_only"
 num_results = 10
-description_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/search-description.txt"
+description_path = "experiments/search-agent-001-3/search-description.txt"
 
 [orchestrator.train.source.legacy.args.tools.webterminal]
-description_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/webterminal-description.txt"
+description_path = "experiments/search-agent-001-3/webterminal-description.txt"
 
 [orchestrator.train.source.legacy.extra_env_kwargs]
 max_total_completion_tokens = 8192

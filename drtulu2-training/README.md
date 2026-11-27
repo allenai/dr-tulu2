@@ -4,12 +4,12 @@
 
 The [single-node recipe](configs/testing/two-gpu.toml) runs two optimizer steps with Qwen3.5-4B. One GPU trains and one serves rollouts. It uses the [release recipe’s](configs/browsecomp.toml) questions, search tools, and model-judged reward, with two questions and two rollouts per batch.
 
-From `drtulu2-training/`, build the images for your runtime. Start the [training services](#training-services) and register the BrowseComp corpus worker and judge. Pass the local training checkout containing the BrowseComp questions, prompts, search environment, and tool client as the final path argument.
+From `drtulu2-training/`, build the images for your runtime. Start the [training services](#training-services) and register the BrowseComp corpus worker and judge. The training image includes the BrowseComp questions, prompts, search environment, and judge code.
 
 | Runtime | Build | Train |
 | --- | --- | --- |
-| Docker | `./install_scripts/build_docker.sh` | `./run_browsecomp.sh docker /path/to/handoff` |
-| Apptainer | `./install_scripts/build_apptainer.sh` | `./run_browsecomp.sh apptainer /path/to/handoff` |
+| Docker | `./install_scripts/build_docker.sh` | `./run_browsecomp.sh docker` |
+| Apptainer | `./install_scripts/build_apptainer.sh` | `./run_browsecomp.sh apptainer` |
 
 Append `--dry-run` to the training command to resolve the configs. The launcher prints the output directory for each run.
 
@@ -27,7 +27,7 @@ Native mode needs uv, Redis, and the workload’s terminal utilities on the host
 
 ## Submit multi-node training
 
-The release recipes run in checkpoint order: [BrowseComp](configs/browsecomp.toml), [SEC100](configs/sec100.toml), then [Science100](configs/science100.toml). Set the dataset and checkpoint paths for your cluster, provide the search environment and judge, and choose a fresh shared output directory.
+The release recipes run in checkpoint order: [BrowseComp](configs/browsecomp.toml), [SEC100](configs/sec100.toml), then [Science100](configs/science100.toml). Mount the SEC100 and Science100 questions at the dataset paths in their recipes, set the starting checkpoint paths, and choose a fresh shared output directory.
 
 **Slurm with Apptainer**
 

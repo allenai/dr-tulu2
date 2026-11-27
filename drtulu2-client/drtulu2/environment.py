@@ -633,16 +633,18 @@ def load_environment(
 def _build_environment(
     dataset, search_server_url, terminal_server_url, prompt, tools, local_search_model_path,
     max_turns, max_tool_calls, terminal_truncation, timeout, max_retries,
-    token_budget_warning_fraction, turn_budget_warning_fraction, **kwargs,
+    token_budget_warning_fraction, turn_budget_warning_fraction, rubric=None, prepared_dataset=None, **kwargs,
 ):
     prompt_config = PromptConfig(**prompt)
     template = load_prompt_template(prompt_config.template_path)
     final_warning = read_instruction(prompt_config.final_warning_path)
     tools_config = ToolsConfig.from_dict(tools)
-    with Path(dataset).open() as stream:
-        rows = [json.loads(line) for line in stream if line.strip()]
-    for row in annotate_dataset_rows(rows, dataset):
-        row["prompt"] = render_chat_template(template, question=row["question"])
+    if prepared_dataset is None:
+        with Path(dataset).open() as stream:
+            rows = [json.loads(line) for line in stream if line.strip()]
+        for row in annotate_dataset_rows(rows, dataset):
+            row["prompt"] = render_chat_template(template, question=row["question"])
+        prepared_dataset = Dataset.from_list(rows)
     if max_tool_calls < 1 or max_turns < max_tool_calls + 1:
         raise ValueError("Reserve a final-answer turn after the tool-call budget")
     terminal = TerminalExecutionClient(
@@ -652,7 +654,7 @@ def _build_environment(
         truncation=terminal_truncation,
     )
     return BrowseCompEnvironment(
-        dataset=Dataset.from_list(rows),
+        dataset=prepared_dataset,
         search_client=SearchClient(
             search_server_url,
             model_path=local_search_model_path,
@@ -676,6 +678,6 @@ def _build_environment(
         max_tool_calls=max_tool_calls,
         token_budget_warning_fraction=token_budget_warning_fraction,
         turn_budget_warning_fraction=turn_budget_warning_fraction,
-        rubric=vf.Rubric(),
-        score_rollouts=False,
+        rubric=rubric if rubric is not None else vf.Rubric(),
+        score_rollouts=rubric is not None,
     )

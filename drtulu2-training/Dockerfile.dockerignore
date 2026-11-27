@@ -1,0 +1,13 @@
+**
+!drtulu2-client/
+!drtulu2-client/pyproject.toml
+!drtulu2-client/drtulu2/
+!drtulu2-client/drtulu2/**
+!drtulu2-training/
+!drtulu2-training/configs/
+!drtulu2-training/configs/**
+!drtulu2-training/data/
+!drtulu2-training/data/**
+!drtulu2-training/run_training.sh
+**/__pycache__
+**/*.pyc
