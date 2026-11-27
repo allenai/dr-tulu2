@@ -1,4 +1,3 @@
-schema: primebeaker.run/v1
 service:
   task_entrypoint:
   - bash

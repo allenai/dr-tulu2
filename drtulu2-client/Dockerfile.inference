@@ -1,5 +1,4 @@
-ARG GPU_BASE=vllm/vllm-openai:v0.26.0-cu129
-FROM ${GPU_BASE}
+FROM vllm/vllm-openai:v0.26.0-cu129
 WORKDIR /opt/drtulu2
 RUN python3 -c "from importlib.metadata import version; assert version('vllm') == '0.26.0+cu129', version('vllm')"
 COPY serve.sh eval/serve.sh

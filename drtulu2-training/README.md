@@ -18,6 +18,17 @@ docker run --rm --gpus all drtulu2-training:local trainer --help
 apptainer exec --nv drtulu2-training.sif /app/.venv/bin/trainer --help
 ```
 
+## Compile the training configs
+
+From `drtulu2-training/`, run the config check in the training image before allocating GPUs. It dry-runs Steven’s BrowseComp, SEC100, and Science100 recipes in `configs/`, reloads the generated trainer, orchestrator, and inference TOMLs, and checks the syntax of each generated multi-node Slurm script.
+
+```bash
+docker run --rm -v "$PWD:/recipes:ro" drtulu2-training:local \
+  python /recipes/tests/compile_configs.py /tmp/compiled
+```
+
+With Apptainer, use `apptainer exec --bind "$PWD:/recipes:ro" drtulu2-training.sif /app/.venv/bin/python /recipes/tests/compile_configs.py /tmp/compiled` and choose a fresh output directory for each run.
+
 ## Run a two-GPU training smoke test
 
 Use [configs/testing/two-gpu.toml](configs/testing/two-gpu.toml) after building the training image. Prime-RL launches inference on the first visible GPU, the trainer on the second, and the orchestrator on the CPU. The Qwen3.5-4B policy runs two training steps on the bundled reverse-text task, with two prompts per batch and two rollouts per prompt. The task supplies its own reward. The first run needs access to the model and task data.
@@ -68,7 +79,7 @@ Each workload has its own Beaker experiment: [BrowseComp](deployment/beaker/brow
 
 Beaker starts one synchronized replica per node and mounts the named Weka volume at `/weka`. Use an output directory writable by the training image user. The training image on both schedulers must contain the pinned Prime-RL installation.
 
-Both launchers take a fresh shared output path, snapshot the recipe and worker in `launch/`, and write component configs to `configs/` and per-node logs to `logs/`. Following [Steven’s multi-node launch](https://github.com/wu-ming233/prime-rl/blob/47e090f99/beaker/prime_rl_beaker/multinode_rl_role.sh), the first trainer node hosts the orchestrator and inference router. The inference nodes serve the policy. Nodes must be able to reach each other over the job network.
+Both launchers take a fresh shared output path, snapshot the recipe and worker in `launch/`, and write component configs to `configs/` and per-node logs to `logs/`. The first trainer node hosts the orchestrator and inference router. The inference nodes serve the policy. Nodes must be able to reach each other over the job network.
 
 For a release recipe, provide its Verifiers environment, datasets, starting checkpoints, judge, and tool services first. Its loopback tool URLs require the gateway on the orchestrator node or a config edited to use a reachable gateway URL.
 
@@ -163,7 +174,7 @@ For model grading, register a judge worker under the recipe’s `judge_model_pat
 
 The three release recipes run in checkpoint order: [BrowseComp](configs/browsecomp.toml) → [SEC100](configs/sec100.toml) → [Science100](configs/science100.toml).
 
-The training build uses the fork’s `Dockerfile.cuda` at [Prime-RL `171c669da`](https://github.com/goncalorafaria/prime-rl/commit/171c669dac1c83b35559b4adbedf113569eb5579). The [PrimeBeaker image catalog at `9c3a0c33`](https://github.com/goncalorafaria/primebeaker/blob/9c3a0c33f63cbc8409eaacaf2ed2caf73ceed38b/src/primebeaker/images/catalog.json) records that revision as the maintained rebuild source. For the exact historical training image it lists `beaker://01KZVDND2PYP538F5JSGJ469EC` and the separate Qwen3.5 overlay at `9a0464209`.
+The training build uses the fork’s `Dockerfile.cuda` at [Prime-RL `171c669da`](https://github.com/goncalorafaria/prime-rl/commit/171c669dac1c83b35559b4adbedf113569eb5579).
 
 The port drops unsupported settings, including prompt-group preservation, checkpoint retention extensions, and the optional DPPO ratio cap. Original learning rates, KL coefficients, DPPO mask thresholds, environment arguments, and paths are preserved wherever specified. See the [optional loss patch and example](../configs/training/) for the capped variant.
 

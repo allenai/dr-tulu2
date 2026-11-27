@@ -117,7 +117,6 @@
     "kind": "saved_environment_with_repro_runtime",
     "source_config": "/weka/oe-adapt-default/stevenc/prime-rl/outputs/benchmarks/001-3-step660-browsecomp-plus-qwen-thinking/evaluation/config.json",
     "source_config_sha256": "ca31e858fff50840aa4415df8a600f30030aced3b6a0b2bbfc2320fa2630df38",
-    "runtime_config": "/weka/oe-adapt-default/stevenc/prime-rl/outputs/benchmarks/primebeaker-001-step750-browsecomp-plus-h100-dp4-repro-r3/evaluation/config.json",
     "runtime_config_sha256": "153e7f1465437fe1cd7318145b088e0387d0517a40e7b5e0452b4fa0fd5b2ef2",
     "note": "Preserves this checkpoint evaluation environment; uses the running H100 DP4 reproduction inference settings."
   }
