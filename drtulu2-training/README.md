@@ -165,7 +165,7 @@ The three release recipes run in checkpoint order: [BrowseComp](configs/browseco
 
 The training build uses the fork’s `Dockerfile.cuda` at [Prime-RL `171c669da`](https://github.com/goncalorafaria/prime-rl/commit/171c669dac1c83b35559b4adbedf113569eb5579).
 
-The port drops unsupported settings, including prompt-group preservation, checkpoint retention extensions, and the optional DPPO ratio cap. Original learning rates, KL coefficients, DPPO mask thresholds, environment arguments, and paths are preserved wherever specified. See the [optional loss patch and example](../configs/training/) for the capped variant.
+The port drops unsupported settings, including prompt-group preservation, checkpoint retention extensions, and the optional DPPO ratio cap. Original learning rates, KL coefficients, DPPO mask thresholds, environment arguments, and paths are preserved wherever specified.
 
 All recipes specify multi-node deployment. Supply your cluster’s Slurm configuration and dataset, checkpoint, and environment paths before launching.
 
