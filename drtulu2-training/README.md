@@ -18,17 +18,6 @@ docker run --rm --gpus all drtulu2-training:local trainer --help
 apptainer exec --nv drtulu2-training.sif /app/.venv/bin/trainer --help
 ```
 
-## Compile the training configs
-
-From `drtulu2-training/`, run the config check in the training image before allocating GPUs. It dry-runs Steven’s BrowseComp, SEC100, and Science100 recipes in `configs/`, reloads the generated trainer, orchestrator, and inference TOMLs, and checks the syntax of each generated multi-node Slurm script.
-
-```bash
-docker run --rm -v "$PWD:/recipes:ro" drtulu2-training:local \
-  python /recipes/tests/compile_configs.py /tmp/compiled
-```
-
-With Apptainer, use `apptainer exec --bind "$PWD:/recipes:ro" drtulu2-training.sif /app/.venv/bin/python /recipes/tests/compile_configs.py /tmp/compiled` and choose a fresh output directory for each run.
-
 ## Run a two-GPU training smoke test
 
 Use [configs/testing/two-gpu.toml](configs/testing/two-gpu.toml) after building the training image. Prime-RL launches inference on the first visible GPU, the trainer on the second, and the orchestrator on the CPU. The Qwen3.5-4B policy runs two training steps on the bundled reverse-text task, with two prompts per batch and two rollouts per prompt. The task supplies its own reward. The first run needs access to the model and task data.

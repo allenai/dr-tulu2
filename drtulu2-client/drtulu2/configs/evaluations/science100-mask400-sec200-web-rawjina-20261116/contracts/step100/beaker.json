@@ -1,0 +1,362 @@
+{
+  "version": "v2",
+  "budget": "ai2/oe-omai",
+  "description": "Frozen checkpoint validation (2 GPUs)",
+  "retry": {
+    "allowedTaskRetries": 3
+  },
+  "tasks": [
+    {
+      "name": "evaluation",
+      "image": {
+        "beaker": "01M27G8WE3KK1833RQVK5NWBD5"
+      },
+      "command": [
+        "bash",
+        "/weka/stevenc/prime-rl-sources/0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5/source/beaker/runtime/entrypoint.sh",
+        "training",
+        "python",
+        "-m",
+        "prime_rl_beaker.frozen_eval",
+        "evaluate",
+        "--config",
+        "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/evaluations/step_100/config.json"
+      ],
+      "hostNetworking": true,
+      "propagateFailure": true,
+      "propagatePreemption": true,
+      "envVars": [
+        {
+          "name": "CONFIG_PATH",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/submissions/504f2249d1674df88f6487e6abf55662/config/rl.toml"
+        },
+        {
+          "name": "GATEWAY_PORT",
+          "value": "1212"
+        },
+        {
+          "name": "GATEWAY_WORKERS",
+          "value": "8"
+        },
+        {
+          "name": "GPUS_PER_NODE",
+          "value": "8"
+        },
+        {
+          "name": "HF_HOME",
+          "value": "/weka/allennlp/.cache"
+        },
+        {
+          "name": "LAUNCH_ID",
+          "value": "9195b090c2974fb08d0577e2fc63cbff"
+        },
+        {
+          "name": "LOCAL_SEARCH_MODEL_PATHS_JSON",
+          "value": "[\"localsearch:science100-legacy\"]"
+        },
+        {
+          "name": "LOCAL_SEARCH_SUPPORT_DIR",
+          "value": "/weka/stevenc/tmax/lucene_files"
+        },
+        {
+          "name": "MIXED_INFER_GPU_COUNT",
+          "value": "0"
+        },
+        {
+          "name": "NUM_TRAIN_NODES",
+          "value": "2"
+        },
+        {
+          "name": "OUTPUT_DIR",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200"
+        },
+        {
+          "name": "PRIME_RL_INPUT_MANIFEST",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/submissions/504f2249d1674df88f6487e6abf55662/manifest.json"
+        },
+        {
+          "name": "PRIME_RL_SOURCE_ID",
+          "value": "0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5"
+        },
+        {
+          "name": "PRIME_RL_SOURCE_MANIFEST",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/submissions/504f2249d1674df88f6487e6abf55662/manifest.json"
+        },
+        {
+          "name": "PRIME_RL_SOURCE_ROOT",
+          "value": "/weka/stevenc/prime-rl-sources/0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5/source"
+        },
+        {
+          "name": "PRIME_RL_STATE_DIR",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/runtime"
+        },
+        {
+          "name": "PRIME_RL_SUBMISSION_DIR",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/submissions/504f2249d1674df88f6487e6abf55662"
+        },
+        {
+          "name": "REGISTRY",
+          "value": "head+file:///weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/runtime/endpoint-files"
+        },
+        {
+          "name": "RENDEZVOUS_DIR",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/runtime/rendezvous/stevenc-search-agent-science100-legacy-bf16-mask400-sec200-9195b090c2974fb08d0577e2fc63cbff"
+        },
+        {
+          "name": "RENDEZVOUS_TIMEOUT_SECONDS",
+          "value": "28800"
+        },
+        {
+          "name": "REQUIRED_LITEREGISTRY_SERVICES",
+          "value": "{\"Qwen/Qwen3.8-27B\":2,\"localsearch:science100-legacy\":32,\"terminal\":32}"
+        },
+        {
+          "name": "SCRATCH",
+          "value": "/weka/stevenc/scratch/prime-rl/search-agent-science100-legacy-bf16-mask400-sec200"
+        },
+        {
+          "name": "TOTAL_INFER_RANKS",
+          "value": "16"
+        },
+        {
+          "name": "TOTAL_NODES",
+          "value": "4"
+        },
+        {
+          "name": "TRAINER_GPU_COUNT",
+          "value": "8"
+        },
+        {
+          "name": "WANDB_CACHE_DIR",
+          "value": "/weka/stevenc/cache/prime-rl/wandb/search-agent-science100-legacy-bf16-mask400-sec200"
+        },
+        {
+          "name": "WANDB_DATA_DIR",
+          "value": "/weka/stevenc/scratch/prime-rl/search-agent-science100-legacy-bf16-mask400-sec200/wandb-staging"
+        },
+        {
+          "name": "WANDB_RESUME",
+          "value": "allow"
+        },
+        {
+          "name": "WANDB_RUN_ID",
+          "value": "c956b372be334751afeeeebc1c597278"
+        },
+        {
+          "name": "WANDB_SHARED_RUN_ID",
+          "value": "c956b372be334751afeeeebc1c597278"
+        },
+        {
+          "name": "WORKING_DIR",
+          "value": "/weka/stevenc/prime-rl-sources/0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5/source"
+        },
+        {
+          "name": "XDG_CACHE_HOME",
+          "value": "/tmp/prime-rl-cache"
+        },
+        {
+          "name": "HF_TOKEN",
+          "secret": "HF_TOKEN"
+        },
+        {
+          "name": "WANDB_API_KEY",
+          "secret": "stevenc_WANDB_API_KEY"
+        },
+        {
+          "name": "PRIME_RL_BOOTSTRAP_REPORT_DIR",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/startup"
+        },
+        {
+          "name": "PRIME_RL_EVAL_STATE",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/evaluations/step_100"
+        }
+      ],
+      "datasets": [
+        {
+          "mountPath": "/weka",
+          "source": {
+            "weka": "oe-adapt-default"
+          }
+        }
+      ],
+      "result": {
+        "path": "/tmp/beaker-result"
+      },
+      "resources": {
+        "gpuCount": 2
+      },
+      "context": {
+        "priority": "urgent",
+        "minRuntime": "3h",
+        "autoResume": true
+      },
+      "constraints": {
+        "cluster": [
+          "ai2/jupiter"
+        ]
+      }
+    },
+    {
+      "name": "retrieval",
+      "image": {
+        "beaker": "01M27G8XCZ3TMKS6Q0QJWS0CG9"
+      },
+      "command": [
+        "bash",
+        "/weka/stevenc/prime-rl-sources/0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5/source/beaker/runtime/entrypoint.sh",
+        "retrieval",
+        "python",
+        "-m",
+        "prime_rl_beaker.frozen_eval",
+        "retrieval",
+        "--config",
+        "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/evaluations/step_100/config.json"
+      ],
+      "hostNetworking": true,
+      "propagateFailure": true,
+      "propagatePreemption": true,
+      "datasets": [
+        {
+          "mountPath": "/weka",
+          "source": {
+            "weka": "oe-adapt-default"
+          }
+        }
+      ],
+      "result": {
+        "path": "/tmp/result"
+      },
+      "context": {
+        "priority": "urgent",
+        "minRuntime": "0h",
+        "autoResume": true
+      },
+      "constraints": {
+        "cluster": [
+          "ai2/jupiter"
+        ]
+      },
+      "envVars": [
+        {
+          "name": "PRIME_RL_SOURCE_ID",
+          "value": "0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5"
+        },
+        {
+          "name": "WANDB_CACHE_DIR",
+          "value": "/weka/stevenc/cache/prime-rl/wandb/search-agent-science100-legacy-bf16-mask400-sec200"
+        },
+        {
+          "name": "WANDB_DATA_DIR",
+          "value": "/weka/stevenc/scratch/prime-rl/search-agent-science100-legacy-bf16-mask400-sec200/wandb-staging"
+        },
+        {
+          "name": "XDG_CACHE_HOME",
+          "value": "/tmp/prime-rl-cache"
+        },
+        {
+          "name": "PRIME_RL_BOOTSTRAP_REPORT_DIR",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/startup"
+        },
+        {
+          "name": "LOCAL_SEARCH_SERVICE_NAME",
+          "value": "localsearch:science100-legacy"
+        },
+        {
+          "name": "LITEREGISTRY_SERVICE_NAME",
+          "value": "localsearch:science100-legacy"
+        },
+        {
+          "name": "LOCAL_SEARCH_CORPUS_JSONL",
+          "value": "/weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/corpus-offset-index.sqlite"
+        },
+        {
+          "name": "LUCENE_INDEX_DIR",
+          "value": "/weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/bm25_legacy"
+        },
+        {
+          "name": "LOCAL_SEARCH_SUPPORT_DIR",
+          "value": "/weka/stevenc/tmax/lucene_files"
+        },
+        {
+          "name": "PRIME_RL_EVAL_STATE",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/evaluations/step_100"
+        }
+      ]
+    },
+    {
+      "name": "terminal",
+      "image": {
+        "beaker": "01M27G8Y678BBF5MWXX6R12BSB"
+      },
+      "command": [
+        "bash",
+        "/weka/stevenc/prime-rl-sources/0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5/source/beaker/runtime/entrypoint.sh",
+        "launcher",
+        "python",
+        "-m",
+        "prime_rl_beaker.frozen_eval",
+        "terminal",
+        "--config",
+        "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/evaluations/step_100/config.json"
+      ],
+      "hostNetworking": true,
+      "propagateFailure": true,
+      "propagatePreemption": true,
+      "datasets": [
+        {
+          "mountPath": "/weka",
+          "source": {
+            "weka": "oe-adapt-default"
+          }
+        }
+      ],
+      "result": {
+        "path": "/tmp/result"
+      },
+      "context": {
+        "priority": "urgent",
+        "minRuntime": "0h",
+        "autoResume": true
+      },
+      "constraints": {
+        "cluster": [
+          "ai2/jupiter"
+        ]
+      },
+      "envVars": [
+        {
+          "name": "PRIME_RL_SOURCE_ID",
+          "value": "0517d4bff5e87c9628ea60bafe36aabcc45dbe697137d2e7f5f5b839e3a150a5"
+        },
+        {
+          "name": "WANDB_CACHE_DIR",
+          "value": "/weka/stevenc/cache/prime-rl/wandb/search-agent-science100-legacy-bf16-mask400-sec200"
+        },
+        {
+          "name": "WANDB_DATA_DIR",
+          "value": "/weka/stevenc/scratch/prime-rl/search-agent-science100-legacy-bf16-mask400-sec200/wandb-staging"
+        },
+        {
+          "name": "XDG_CACHE_HOME",
+          "value": "/tmp/prime-rl-cache"
+        },
+        {
+          "name": "LOCAL_SEARCH_SERVICE_NAME",
+          "value": "localsearch:science100-legacy"
+        },
+        {
+          "name": "LOCAL_SEARCH_SUPPORT_DIR",
+          "value": "/weka/stevenc/tmax/lucene_files"
+        },
+        {
+          "name": "PRIME_RL_BOOTSTRAP_REPORT_DIR",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/startup"
+        },
+        {
+          "name": "PRIME_RL_EVAL_STATE",
+          "value": "/weka/stevenc/prime-rl/outputs/search-agent-science100-legacy-bf16-mask400-sec200/evaluations/step_100"
+        }
+      ]
+    }
+  ]
+}
