@@ -1,4 +1,4 @@
-"""DR Tulu 2 evaluation BM25 service, adapted from prime-rl at 47e090f99."""
+"""DR Tulu 2 evaluation BM25 service, adapted from LiteRegistry."""
 from __future__ import annotations
 
 import json
