@@ -4,7 +4,8 @@
 
 [Quick start](#quick-start) · [Evaluation guide](drtulu2-client/README.md) · [Training guide](drtulu2-training/README.md) · [Release recipes](drtulu2-training/configs/)
 
-This is the official repository for **DR Tulu 2**. The research agent is based on Qwen3.5-4B. The agent searches for evidence, opens documents, and uses terminal commands to inspect passages before answering. It can work with a local corpus or search the live web.
+This is the official repository for **DR Tulu 2**, a 4B-parameter deep research agent trained entirely in simulated search environments. For each training task, we construct both a research question and a searchable collection of documents. The agent can then issue queries, open documents, and refine its search over many steps. Serving the collection locally lets us scale these reinforcement learning rollouts without paying for each query or waiting on external API rate limits.
+
 
 <div align="center">
   <a href="assets/method-overview.pdf"><img src="assets/method-overview.png" alt="DR Tulu 2 method overview" width="800"></a>
