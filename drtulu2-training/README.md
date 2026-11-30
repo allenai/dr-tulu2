@@ -18,6 +18,8 @@ Append `--dry-run` to the training command to resolve the configs. The launcher 
 
 ## Training services
 
+Build the local datastore for your training stage using the [Hugging Face index builder](../drtulu2-client/README.md#build-an-index-and-test-the-services).
+
 Start the gateway, Redis, and 32 terminal workers on the orchestrator node. Set `LOCAL_SEARCH_SERVICE_NAME` to the registered name of your BrowseComp corpus worker before launch. The recipe requests `localsearch:bc-rl-v1` and a separate `Qwen/Qwen3.8-27B` judge through the gateway at `http://127.0.0.1:1212`.
 
 | Runtime | Start | Stop |

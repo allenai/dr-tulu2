@@ -12,6 +12,18 @@ from pyserini.search.lucene import LuceneSearcher
 from drtulu2.services.bm25_server import parse_document
 
 
+def index_collection(collection: Path, index: Path, threads: int, expected_count: int):
+    """Build a Lucene index and verify the number of searchable documents."""
+    subprocess.run([sys.executable, "-m", "pyserini.index.lucene", "--collection", "JsonCollection",
+                    "--generator", "DefaultLuceneDocumentGenerator", "--input", str(collection),
+                    "--index", str(index), "--threads", str(threads)], check=True)
+    searcher = LuceneSearcher(str(index))
+    count = searcher.num_docs
+    searcher.close()
+    if count != expected_count:
+        raise RuntimeError(f"Indexed {count} of {expected_count} documents")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("corpus", type=Path, help="JSONL served by the search service")
@@ -40,13 +52,7 @@ def main():
         if not seen:
             raise ValueError("The corpus contains no documents")
         index = Path(tmp) / "index"
-        subprocess.run([sys.executable, "-m", "pyserini.index.lucene", "--collection", "JsonCollection",
-                        "--generator", "DefaultLuceneDocumentGenerator", "--input", str(collection),
-                        "--index", str(index), "--threads", str(args.threads)], check=True)
-        searcher = LuceneSearcher(str(index))
-        if searcher.num_docs != len(seen):
-            raise RuntimeError(f"Indexed {searcher.num_docs} of {len(seen)} documents")
-        searcher.close()
+        index_collection(collection, index, args.threads, len(seen))
         index.rename(args.index)
         print(f"Indexed {len(seen)} documents in {args.index}")
 

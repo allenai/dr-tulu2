@@ -66,6 +66,15 @@ Use `./eval.sh generate --help` and `./eval.sh grade --help` for CLI options, or
 
 ## Build an index and test the services
 
+Build the Web, Finance, and Science indexes from their released Hugging Face Parquet corpora. From `drtulu2-client/`, after building the services image:
+
+```bash
+./build_hf_indexes.sh docker all ../datastores
+./launch_services_docker.sh ../datastores/web/corpus.sqlite ../datastores/web/bm25
+```
+
+Choose `web`, `finance`, or `science` to build one datastore. Use `apptainer` with the service SIF or `python` in a Java 21 service environment with `literegistry[bm25]==1.0.63`, `pyarrow`, and `huggingface-hub`. Export `HF_TOKEN` if access requires authentication. Each output directory contains the rebuilt `bm25/` index, the JSONL document shards, and `corpus.sqlite` for looking up document text by ID or URL. Keep these files together. Each build reads the pinned release’s `corpus/*.parquet` and needs a fresh destination for that dataset.
+
 To index your own corpus, mount its directory and choose a new output path:
 
 ```bash
