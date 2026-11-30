@@ -7,8 +7,8 @@ import re
 import sqlite3
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from urllib.parse import urlsplit
 
+from drtulu2.services.domains import BLOCKED_DOMAINS, blocked_url
 from drtulu2.services.terminal_app import create_terminal_app
 from fastapi import FastAPI, HTTPException
 from literegistry.services.bm25_server import (
@@ -19,14 +19,6 @@ from literegistry.services.bm25_server import (
     normalize_url,
     snippet,
 )
-
-
-BLOCKED_DOMAINS = ("huggingface.co", "hf.co")
-
-
-def blocked_url(url: str) -> bool:
-    host = (urlsplit(url if "://" in url or url.startswith("//") else "//" + url).hostname or "").lower().rstrip(".")
-    return any(host == domain or host.endswith("." + domain) for domain in BLOCKED_DOMAINS)
 
 
 def frontmatter_title(text: str) -> str | None:

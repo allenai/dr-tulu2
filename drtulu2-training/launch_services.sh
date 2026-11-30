@@ -38,7 +38,7 @@ trap 'exit 143' TERM
 "${runner[@]}" python -m uvicorn --app-dir "$app_dir" gateway:create_app --factory --host 127.0.0.1 --port 1212 & pids+=($!)
 "${runner[@]}" bash "$app_dir/launch_terminals.sh" "$client_dir" & pids+=($!)
 if [[ ${2:-} == --web ]]; then
-    "${runner[@]}" python -m literegistry.services.search_server --host=0.0.0.0 --port=1214 \
+    "${runner[@]}" env PYTHONPATH="$client_dir" python -m drtulu2.services.web_search --host=0.0.0.0 --port=1214 \
         --registry="$REGISTRY_PATH" --cache_ttl=0 & pids+=($!)
 fi
 wait -n

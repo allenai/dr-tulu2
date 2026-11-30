@@ -38,6 +38,7 @@ Run these commands from `drtulu2-client/` on the same Linux node. Choose `docker
 | BrowseComp-Plus (local BM25) | `./launch_services_docker.sh "$CORPUS" "$INDEX"` | `./launch_services_apptainer.sh "$CORPUS" "$INDEX"` |
 
 For live web, export `SERPER_API_KEY` and `JINA_API_KEY` in the tools shell. For BM25, set `CORPUS` to the corpus file and `INDEX` to its Lucene index directory. Leave the launcher running until generation finishes.
+Live-web search filters Hugging Face sources. Page reads use Jina Reader’s default plain-text response, including the reported source URL, and check the destination before returning content.
 Local BM25 serves the stored corpus text. It excludes documents hosted on `huggingface.co`, `hf.co`, and their subdomains from search and document reads.
 
 **3. Generate and grade in a third shell.** This example runs 32 BrowseComp questions. The launcher selects the bundled question file and tool endpoints. Give each run a fresh directory. Omit `--limit` to run the full benchmark.
