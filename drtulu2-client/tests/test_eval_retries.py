@@ -6,10 +6,11 @@ from unittest import IsolatedAsyncioTestCase
 from unittest.mock import AsyncMock, Mock, patch
 
 from drtulu2.eval import generate
+from drtulu2.eval.evaluation_records import usable_generation
 
 
 class QuestionRetryTest(IsolatedAsyncioTestCase):
-    async def test_service_failures_are_retried_without_cancelling_peers(self):
+    async def test_rollout_failures_are_retried_without_cancelling_peers(self):
         attempts = Counter()
         final_failure = asyncio.Event()
         saved = []
@@ -20,7 +21,7 @@ class QuestionRetryTest(IsolatedAsyncioTestCase):
             if task_idx == 2:
                 await asyncio.wait_for(final_failure.wait(), timeout=10)
             fails = task_idx == 0 or (task_idx == 1 and attempts[1] == 1)
-            trace = Mock(ok=True, info={"tool_outcomes": {"search": {"service_failures": int(fails)}}})
+            trace = Mock(ok=not fails, info={"tool_outcomes": {"search": {"service_failures": 1}}})
             trace.record_error.side_effect = lambda error: setattr(trace, "ok", False)
             trace.question = task_idx
             return [trace]
@@ -43,3 +44,9 @@ class QuestionRetryTest(IsolatedAsyncioTestCase):
         self.assertEqual(attempts, {0: 3, 1: 2, 2: 1})
         self.assertCountEqual(saved, [(0, False)] * 3 + [(1, False), (1, True), (2, True)])
         env.shutdown.assert_called_once()
+
+    def test_completed_answer_with_failed_search_is_gradable(self):
+        payload = {"ok": True, "info": {"tool_outcomes": {"search": {"service_failures": 1}}},
+                   "nodes": [{"message": {"role": "tool", "content": "Search request failed: connection refused"}}]}
+        self.assertTrue(usable_generation(payload))
+        self.assertFalse(usable_generation({**payload, "ok": False}))
