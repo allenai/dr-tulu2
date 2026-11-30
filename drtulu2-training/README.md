@@ -4,12 +4,15 @@
 
 The [single-node recipe](configs/testing/two-gpu.toml) runs two optimizer steps with Qwen3.5-4B. One GPU trains and one serves rollouts. It uses the [release recipe’s](configs/browsecomp.toml) questions, search tools, and model-judged reward, with two questions and two rollouts per batch.
 
-From `drtulu2-training/`, build the images for your runtime. Start the [training services](#training-services) and register the BrowseComp corpus worker and judge. The training image includes the BrowseComp questions, prompts, search environment, and judge code.
+From `drtulu2-training/`, build the trainer for your runtime. Start the [training services](#training-services) and register the BrowseComp corpus worker and judge. The release includes the BrowseComp questions, prompts, search environment, and judge code.
 
 | Runtime | Build | Train |
 | --- | --- | --- |
+| Native uv | `./install_scripts/build_uv.sh` | `./run_browsecomp.sh uv` |
 | Docker | `./install_scripts/build_docker.sh` | `./run_browsecomp.sh docker` |
 | Apptainer | `./install_scripts/build_apptainer.sh` | `./run_browsecomp.sh apptainer` |
+
+For native training, use a Linux CUDA training host with Git, uv 0.11.1 or newer, a C++ compiler, and the CUDA 12.8 toolkit (including `nvcc`). Set `CUDA_HOME` if the toolkit is outside the default CUDA path. Training also needs a compatible NVIDIA driver. The build installs Python 3.12 dependencies in `.prime-rl/.venv`. Start the native tools with `./launch_services.sh uv` in a separate shell.
 
 Append `--dry-run` to the training command to resolve the configs. The launcher prints the output directory for each run.
 

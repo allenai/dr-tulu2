@@ -34,7 +34,7 @@ Run these commands from `drtulu2-client/` on the same Linux node. Choose `docker
 
 | Benchmark | Docker | Apptainer |
 | --- | --- | --- |
-| BrowseComp, FinSearchComp, FrontierScience-Research (live web) | `./launch_web_services.sh docker` | `./launch_web_services.sh apptainer` |
+| All other benchmarks (live web) | `./launch_web_services.sh docker` | `./launch_web_services.sh apptainer` |
 | BrowseComp-Plus (local BM25) | `./launch_services_docker.sh "$CORPUS" "$INDEX"` | `./launch_services_apptainer.sh "$CORPUS" "$INDEX"` |
 
 For live web, export `SERPER_API_KEY` and `JINA_API_KEY` in the tools shell. For BM25, set `CORPUS` to the corpus file and `INDEX` to its Lucene index directory. Leave the launcher running until generation finishes.
@@ -47,7 +47,7 @@ For live web, export `SERPER_API_KEY` and `JINA_API_KEY` in the tools shell. For
 ./run_eval.sh docker grade runs/bc32
 ```
 
-With Apptainer, use `./launch_model.sh apptainer "$CHECKPOINT"` and `./run_eval.sh apptainer …`. Valid benchmark names are `browsecomp`, `browsecomp-plus`, `finsearchcomp`, and `frontierscience-research`. Scores are written to `RUN_DIR/posthoc/`. BrowseComp and FinSearchComp use GPT-4.1; FrontierScience-Research uses the GPT-5 rubric judge. The latter two benchmarks also need access to their Hugging Face grading references. [Question files and release configs](drtulu2/configs/README.md)
+With Apptainer, use `./launch_model.sh apptainer "$CHECKPOINT"` and `./run_eval.sh apptainer …`. Select a bundled benchmark or split from the config guide. Scores are written to `RUN_DIR/posthoc/`. Set `OPENAI_API_KEY` for model-judged benchmarks. FinSearchComp also reads its judge templates from Hugging Face. [Question files and release configs](drtulu2/configs/README.md)
 
 For services on other nodes, pass reachable server roots with `--model-url`, `--search-url`, and `--terminal-url` after the generation arguments. The launchers default to loopback. The model launcher accepts vLLM options after the checkpoint, including `--host`, `--port`, and `--seed`.
 
