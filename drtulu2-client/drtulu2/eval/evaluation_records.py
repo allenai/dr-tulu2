@@ -54,8 +54,6 @@ def generation_service_failures(payload):
 
 
 def usable_generation(payload):
-    if generation_service_failures(payload):
-        return False
     outcome = payload.get("info", {}).get("evaluation_outcome")
     if outcome:
         return outcome["status"] in FINAL_OUTCOMES

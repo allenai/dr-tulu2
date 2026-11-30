@@ -15,7 +15,7 @@ literegistry redis --runtime=local --foreground=True --port=16379 --advertise_ho
   --head_registry="sqlite://$work/head.sqlite3" & pids+=($!)
 uvicorn gateway:create_app --factory --host 127.0.0.1 --port 1212 & pids+=($!)
 DRTULU2_TERMINAL_REGISTRY="$REGISTRY_PATH" ./launch_terminals.sh & pids+=($!)
-python -m literegistry.services.search_server --host=0.0.0.0 --port=1214 \
+PYTHONPATH=../drtulu2-client python -m drtulu2.services.web_search --host=0.0.0.0 --port=1214 \
   --registry="$REGISTRY_PATH" --cache_ttl=0 & pids+=($!)
 python tests/check_terminal_pool.py
 python tests/smoke_web_services.py

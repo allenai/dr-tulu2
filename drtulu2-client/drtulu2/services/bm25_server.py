@@ -8,6 +8,7 @@ import sqlite3
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
+from drtulu2.services.domains import BLOCKED_DOMAINS, blocked_url
 from drtulu2.services.terminal_app import create_terminal_app
 from fastapi import FastAPI, HTTPException
 from literegistry.services.bm25_server import (
@@ -128,8 +129,11 @@ class Corpus:
                 self.id_by_url[normalize_url(document.url)] = document.docid
 
     def get_by_url(self, url: str) -> Document | None:
+        if blocked_url(url):
+            return None
         docid = self.id_by_url.get(normalize_url(url))
-        return self.by_id.get(docid) if docid else None
+        document = self.by_id.get(docid) if docid else None
+        return document if document and not blocked_url(document.url) else None
 
 
 def create_app(
@@ -156,12 +160,20 @@ def create_app(
 
     def results(query: str, topn: int) -> list[dict[str, object]]:
         output: list[dict[str, object]] = []
-        for position, (docid, score) in enumerate(
-            active_searcher.search(query, topn), start=1
-        ):
-            document = corpus.by_id.get(docid)
-            if document is None:
-                continue
+        limit = topn
+        while True:
+            hits = list(active_searcher.search(query, limit))
+            allowed = []
+            for docid, score in hits:
+                document = corpus.by_id.get(docid)
+                if document is not None and not blocked_url(document.url):
+                    allowed.append((document, score))
+                    if len(allowed) == topn:
+                        break
+            if len(allowed) == topn or len(hits) < limit or limit >= len(corpus.by_id):
+                break
+            limit = min(2 * limit, len(corpus.by_id))
+        for position, (document, score) in enumerate(allowed, start=1):
             summary = snippet_builder(query, document.text) if snippet_builder else snippet(document.text)
             output.append(
                 {
@@ -183,6 +195,7 @@ def create_app(
         return {
             "service": "Local Lucene BM25 Search",
             "documents": len(corpus.by_id),
+            "blocked_domains": BLOCKED_DOMAINS,
             "endpoints": ["/search", "/get_content", "/terminal"],
         }
 

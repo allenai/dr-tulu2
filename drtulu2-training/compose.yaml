@@ -45,7 +45,7 @@ services:
     image: drtulu2-gateway:local
     volumes: [head-state:/state]
     hostname: search
-    entrypoint: ["python", "-m", "literegistry.services.search_server"]
+    entrypoint: ["python", "-m", "drtulu2.services.web_search"]
     command: ["--host=0.0.0.0", "--port=1214", "--registry=head+${HEAD_REGISTRY:-sqlite:///state/head.sqlite3}", "--cache_ttl=0"]
     environment:
       - SERPER_API_KEY

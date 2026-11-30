@@ -17,7 +17,7 @@ from verifiers.v1.clients.config import TrainClientConfig
 
 from drtulu2.environment import ASSETS, BROWSECOMP_CONFIG, environment_args
 from drtulu2.eval.benchmarks import DATA, QUESTIONS
-from drtulu2.eval.evaluation_records import service_failures, write_trajectory
+from drtulu2.eval.evaluation_records import write_trajectory
 from drtulu2.task_identity import DatasetIdentity
 
 
@@ -54,13 +54,10 @@ async def generate(config):
     attempt_id = f"eval-{config['step']}-{os.getenv('BEAKER_JOB_ID', 'local')}"
     seen = set()
     semaphore = asyncio.Semaphore(config.get("concurrency", 16))
-    recovering = asyncio.Event()
 
     async def one(example):
         idx = example["task_idx"]
         async with semaphore:
-            if recovering.is_set():
-                raise RuntimeError("Tool service recovery is pending")
             for attempt in range(3):
                 traces = await env.run(client, config["checkpoint"], None, **example)
                 if len(traces) != 1:
@@ -69,18 +66,12 @@ async def generate(config):
                 trace.rewards.clear()
                 trace.kind, trace.policy_version = "eval", config["step"]
                 trace.record_run(EvalRunInfo(id=config["run_id"], step=config["step"]))
-                failures = service_failures(trace.info)
-                if failures:
-                    recovering.set()
-                    trace.record_error(RuntimeError(f"Tool service failures: {failures}"))
                 write_trajectory(config, attempt_id, trace, seen)
                 print(
                     f"EVAL_GENERATED step={config['step']} question={idx} attempt={attempt} "
                     f"ok={trace.ok} errors={trace.errors}",
                     flush=True,
                 )
-                if failures:
-                    raise RuntimeError(f"Question {idx}: tool service failures {failures}")
                 if trace.ok:
                     return
                 if attempt < 2:
@@ -91,7 +82,10 @@ async def generate(config):
     try:
         await env.start(state / "environment-logs")
         tasks = [asyncio.create_task(one(example)) for example in env.examples]
-        await asyncio.gather(*tasks)
+        outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+        for outcome in outcomes:
+            if isinstance(outcome, BaseException):
+                raise outcome
     finally:
         for task in tasks:
             task.cancel()

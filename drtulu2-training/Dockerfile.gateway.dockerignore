@@ -8,3 +8,5 @@
 !drtulu2-client/drtulu2/
 !drtulu2-client/drtulu2/services/
 !drtulu2-client/drtulu2/services/terminal_app.py
+!drtulu2-client/drtulu2/services/domains.py
+!drtulu2-client/drtulu2/services/web_search.py

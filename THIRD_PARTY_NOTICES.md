@@ -4,7 +4,7 @@ Copyright © 2026 The Allen Institute for Artificial Intelligence
 
 ## LiteRegistry
 
-DR Tulu 2 includes a BM25 search service adapted from LiteRegistry. [Upstream source](https://github.com/goncalorafaria/literegistry) · [Package release](https://pypi.org/project/literegistry/1.0.63/)
+DR Tulu 2 adapts LiteRegistry’s BM25 search service and extends its search server for live-web retrieval with Serper and Jina Reader. [Upstream source](https://github.com/goncalorafaria/literegistry) · [Package release](https://pypi.org/project/literegistry/1.0.63/)
 
 MIT LICENSE
 Copyright (c) 2025 Gonçalo Faria

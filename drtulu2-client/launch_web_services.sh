@@ -13,7 +13,7 @@ client=$(cd "$(dirname "$0")" && pwd)
 # Both runtimes share the host network. Keep the two worker lifetimes tied together.
 workers=$(cat <<'WORKERS'
 set -eu
-python -m literegistry.services.search_server --host=127.0.0.1 --port=1214 \
+python -m drtulu2.services.web_search --host=127.0.0.1 --port=1214 \
     --registry=sqlite:///tmp/web-search.sqlite3 --cache_ttl=0 & search=$!
 unset SERPER_API_KEY JINA_API_KEY
 python -m uvicorn drtulu2.services.terminal_app:create_terminal_app --factory \
