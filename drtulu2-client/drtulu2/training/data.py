@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,9 @@ def _load_dataset(
     grouped_rubrics: bool = False,
 ) -> Dataset:
     path = Path(dataset)
+    data_dir = os.getenv("DRTULU2_DATA_DIR")
+    if data_dir and path.parent == Path("/opt/drtulu2/data"):
+        path = (Path(data_dir) / path.name).resolve(strict=True)
     if path.exists():
         with path.open(encoding="utf-8") as handle:
             rows = [json.loads(line) for line in handle if line.strip()]

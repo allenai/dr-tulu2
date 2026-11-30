@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import argparse
 import dataclasses
 import os
@@ -255,9 +258,11 @@ class FrontierScienceEvaluator(
         model: str = "gpt-5",
         reasoning_effort: str = "high",
         max_output_tokens: int = 40000,
+        reference_source: str | None = None,
     ) -> None:
         if split not in {"olympiad", "research"}:
             raise ValueError("split must be 'olympiad' or 'research'")
+        self.reference_source = reference_source
         self.split = split
         self.model = model
         self.reasoning_effort = reasoning_effort
@@ -306,10 +311,10 @@ class FrontierScienceEvaluator(
 
     def prepare_instances(self) -> dict[str, FrontierScienceInstance]:
 
-        rows = datasets.load_dataset(
-            DATASET_PATH,
-            split=self.split,
-        )
+        if self.reference_source:
+            rows = [json.loads(line) for line in Path(self.reference_source).read_text().splitlines() if line.strip()]
+        else:
+            rows = datasets.load_dataset(DATASET_PATH, split=self.split)
         instances: dict[str, FrontierScienceInstance] = {}
         for row in rows:
             instance = FrontierScienceInstance(

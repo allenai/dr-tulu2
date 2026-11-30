@@ -16,15 +16,9 @@ from verifiers.v1 import EvalRunInfo
 from verifiers.v1.clients.config import TrainClientConfig
 
 from drtulu2.environment import ASSETS, BROWSECOMP_CONFIG, environment_args
+from drtulu2.eval.benchmarks import DATA, QUESTIONS
 from drtulu2.eval.evaluation_records import service_failures, write_trajectory
 from drtulu2.task_identity import DatasetIdentity
-
-FULL_DATASETS = {
-    "browsecomp-plus": ("6844b317f0e5fd9218738a8aacf1a1a1fe8d571917c8eea7e9fcf9184d4828eb", 830),
-    "browsecomp": ("ced9acf39df07763d57322e93ebff836a51ee786307b074f0509de2881c3a559", 1266),
-    "finsearchcomp": ("2c2fe8380cb6d21e7e0e607e5da9af43d28eb3561d5b124ed34eab7d2e02aa76", 391),
-    "frontierscience-research": ("e23d05748450113d6b06712ae3133eb63572eb6d0b6d13420e6ef4d3be15cded", 59),
-}
 
 
 def server_root(value):
@@ -70,7 +64,7 @@ async def generate(config):
             for attempt in range(3):
                 traces = await env.run(client, config["checkpoint"], None, **example)
                 if len(traces) != 1:
-                    raise ValueError("BrowseComp evaluation requires one trace per question")
+                    raise ValueError("Evaluation requires one trace per question")
                 trace = traces[0]
                 trace.rewards.clear()
                 trace.kind, trace.policy_version = "eval", config["step"]
@@ -113,8 +107,8 @@ async def generate(config):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--benchmark", choices=("browsecomp-plus", "browsecomp", "finsearchcomp", "frontierscience-research"), default="browsecomp-plus")
-    cli.add_argument("--questions", required=True, type=Path, help="JSONL rows with id, question, and optional answer for grading")
+    cli.add_argument("--benchmark", choices=sorted(QUESTIONS), default="browsecomp-plus")
+    cli.add_argument("--questions", type=Path, help="JSONL rows with id, question, and optional answer for grading")
     cli.add_argument("--output", required=True, type=Path, help="New run directory")
     cli.add_argument("--model", default="s42chen/DR-horizons-4B", help="Served model name and matching tokenizer path or Hugging Face ID")
     cli.add_argument("--model-url", type=server_root, default="http://127.0.0.1:8000")
@@ -126,14 +120,17 @@ def main():
     args = cli.parse_args()
     terminal_url = args.terminal_url or args.search_url
 
-    raw = args.questions.read_bytes()
+    bundled = DATA / QUESTIONS[args.benchmark]
+    canonical = bundled.read_bytes()
+    raw = args.questions.read_bytes() if args.questions else canonical
     rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
     if not rows or (args.limit and args.limit > len(rows)):
         cli.error("Question count must be positive and --limit must fit the dataset")
     DatasetIdentity(rows, require_ids=True)
     allowed_fields = {"id", "question", "answer"}
-    if args.benchmark == "frontierscience-research":
-        allowed_fields.add("subject")
+    for line in canonical.splitlines():
+        if line.strip():
+            allowed_fields.update(json.loads(line))
     for row in rows:
         if not isinstance(row.get("question"), str) or not row["question"].strip():
             cli.error("Each row needs a nonempty question")
@@ -161,13 +158,13 @@ def main():
         config["benchmark"] = args.benchmark
         config["search_backend"] = "web"
         env["local_search_model_path"] = None
-    if args.benchmark == "frontierscience-research":
-        config.update(benchmark="frontierscience", benchmark_split="research")
+    if args.benchmark.startswith("frontierscience-"):
+        config.update(benchmark="frontierscience", benchmark_split=args.benchmark.split("-", 1)[1])
     config["environment"]["args"] = env
     digest = hashlib.sha256(dataset.read_bytes()).hexdigest()
     config.update(dataset=str(dataset), output_dir=str(out), state=str(state), run_id=uuid.uuid4().hex,
                   checkpoint=args.model, model=args.model, step=0, count=count, concurrency=args.concurrency,
-                  scope="full" if (digest, count) == FULL_DATASETS[args.benchmark] else "subset",
+                  scope="full" if count == len(rows) and digest == hashlib.sha256(canonical).hexdigest() else "subset",
                   model_url=args.model_url, provenance={"dataset_sha256": digest})
     (state / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     os.environ.setdefault("VLLM_API_KEY", "local")

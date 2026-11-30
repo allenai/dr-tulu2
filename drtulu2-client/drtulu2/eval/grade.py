@@ -21,6 +21,10 @@ from drtulu2.eval.evaluation_records import load_recovery_manifest, select_recov
 from drtulu2.task_identity import DatasetIdentity
 from tqdm import tqdm
 
+from drtulu2.eval.code_and_seal import HSCodeEvaluator, SealEvaluator, Result
+from drtulu2.eval.hle_evaluator import HLEEvaluator, HLEEvalResult
+from drtulu2.eval.deepsearchqa_evaluator import DeepSearchQAEvaluator, DeepSearchQAEvalResult
+from drtulu2.eval.widesearch import grade_widesearch
 from drtulu2.eval.browsecomp_judge import BrowseCompEvalResult, BrowseCompEvaluator
 from drtulu2.eval.finsearchcomp_evaluator import FinSearchCompEvaluator, FinSearchCompEvalResult
 from drtulu2.eval.frontierscience_evaluator import FrontierScienceEvaluator, FrontierScienceEvalResult
@@ -290,6 +294,9 @@ def judge_failure(saved):
     # Incomplete actor outputs are scored as incorrect without calling a judge.
     if not saved.get("is_completed", True) or not saved.get("response", "").strip():
         return None
+    rating = saved.get("item_rating") or {}
+    if rating.get("invalid_auto_rater_response") or rating.get("empty_auto_rater_response"):
+        return rating.get("error_message") or "Invalid DeepSearchQA judge response"
     verdict = saved.get("judge_result") or {}
     # Flag-only verdicts, such as BrowseComp's, retain their evaluator's scoring rules.
     if verdict.get("status") in {"error", "failed", "parse_error"}:
@@ -327,7 +334,11 @@ def archive_receipt(directory, qid, saved, kind):
 def grade_records(records, instances, evaluator, directory, context, num_threads=1, force=False):
     """Keep per-question receipts; a partial run never receives a complete aggregate score."""
     directory.mkdir(parents=True, exist_ok=True)
-    result_type = {FinSearchCompEvaluator: FinSearchCompEvalResult, FrontierScienceEvaluator: FrontierScienceEvalResult}.get(type(evaluator), BrowseCompEvalResult)
+    result_type = {
+        BrowseCompEvaluator: BrowseCompEvalResult, FinSearchCompEvaluator: FinSearchCompEvalResult,
+        FrontierScienceEvaluator: FrontierScienceEvalResult, HLEEvaluator: HLEEvalResult,
+        DeepSearchQAEvaluator: DeepSearchQAEvalResult, SealEvaluator: Result, HSCodeEvaluator: Result,
+    }[type(evaluator)]
     results, pending, failures = [], [], []
     cached = 0
 
@@ -473,16 +484,6 @@ def main(argv=None):
     root = output_root(args.input_dir)
     records, context = load_native_records(root, allow_partial=args.allow_partial)
     benchmark = context["benchmark"]
-    if benchmark in {"browsecomp-plus", "browsecomp-plus-bm25-ranked", "browsecomp"}:
-        evaluator = BrowseCompEvaluator(reference_source=context["dataset_path"])
-    elif benchmark == "finsearchcomp":
-        args.dataset = benchmark
-        evaluator = FinSearchCompEvaluator()
-    elif benchmark == "frontierscience" and context.get("benchmark_split") == "research":
-        args.dataset = benchmark
-        evaluator = FrontierScienceEvaluator(split="research")
-    else:
-        raise ValueError(f"Unsupported benchmark: {benchmark}")
     records = records[: args.limit]
     if args.dry_run:
         print(
@@ -501,6 +502,31 @@ def main(argv=None):
         return
     if not records:
         raise ValueError("No saved trajectories are ready for grading; rerun after inference makes progress")
+    args.dataset = benchmark
+    reference = context["dataset_path"]
+    if benchmark in {"widesearch-en", "widesearch-zh"}:
+        grade_widesearch(root, records, context, args)
+        return
+    if benchmark in {"browsecomp", "browsecomp-plus", "browsecomp-plus-bm25-ranked"}:
+        args.dataset = "browsecomp"
+        evaluator = BrowseCompEvaluator(reference_source=reference)
+    elif benchmark == "finsearchcomp":
+        evaluator = FinSearchCompEvaluator()
+    elif benchmark == "frontierscience":
+        evaluator = FrontierScienceEvaluator(split=context["benchmark_split"], reference_source=reference)
+    elif benchmark in {"seal0", "seal0-revised"}:
+        evaluator = SealEvaluator(reference)
+    elif benchmark in {"hscodecomp", "hscodecomp-random100"}:
+        evaluator = HSCodeEvaluator(reference)
+    elif benchmark == "gaia-text":
+        evaluator = HLEEvaluator(dataset=reference, model="gpt-4.1")
+        evaluator.judge_metadata.update(protocol="gaia-hle-semantic", deviation="HLE judge applied to GAIA text")
+    elif benchmark in {"hle-text", "hle-text-remaining1584", "hle-verified-gold-text"}:
+        evaluator = HLEEvaluator(dataset=reference)
+    elif benchmark == "deepsearchqa":
+        evaluator = DeepSearchQAEvaluator(reference)
+    else:
+        raise ValueError(f"Unsupported benchmark: {benchmark}")
     instances = evaluator.prepare_instances()
     for row in list(instances.values())[:context["expected_count"]]:
         if not getattr(row, "answer", getattr(row, "response_reference", "")).strip():

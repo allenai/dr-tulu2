@@ -15,19 +15,11 @@ case "$action" in
     generate)
         if [[ $# -lt 3 || ! -d $2 ]]; then usage >&2; exit 2; fi
         benchmark=$1
-        case "$benchmark" in
-            browsecomp-plus) file=browsecomp-plus-830 ;;
-            browsecomp) file=browsecomp-1266 ;;
-            finsearchcomp|frontierscience-research) file=$benchmark ;;
-            *) echo "Unknown benchmark: $benchmark" >&2; exit 2 ;;
-        esac
         mounts+=("$(realpath "$2"):/model:ro")
-        mount_questions="$client/drtulu2/configs/evaluations/data/$file.jsonl"
-        mounts+=("$mount_questions:/questions.jsonl:ro")
         run_dir=$(realpath -m "$3")
         if [[ -e $run_dir ]]; then echo "Choose a fresh run directory: $run_dir" >&2; exit 2; fi
         mkdir -p "$(dirname "$run_dir")"
-        args+=(--benchmark "$benchmark" --model /model --questions /questions.jsonl --output "/runs/$(basename "$run_dir")")
+        args+=(--benchmark "$benchmark" --model /model --output "/runs/$(basename "$run_dir")")
         if [[ $benchmark != browsecomp-plus ]]; then args+=(--terminal-url http://127.0.0.1:1215); fi
         shift 3 ;;
     grade)
