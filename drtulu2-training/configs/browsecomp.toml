@@ -1,3 +1,4 @@
+# Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/drtulu2-web
 max_steps = 800
 output_dir = "/runs/search-agent-001-3-mask"
 clean_output_dir = false

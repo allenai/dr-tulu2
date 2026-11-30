@@ -1,3 +1,4 @@
+# Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/drtulu2-finance
 max_steps = 300
 output_dir = "/runs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400"
 clean_output_dir = false
