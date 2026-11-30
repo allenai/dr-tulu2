@@ -69,7 +69,7 @@ For image builds, tool service setup, and cluster submission commands, see the [
 ```bibtex
 @article{tulu2_deep_research_agents,
   title  = {{DR Tulu 2}: Scaling Simulated Environments for Deep Research Agents},
-  author = {Zijian Chen and Gon{\c{c}}alo Faria and Jingming Zhuo and Rulin Shao and Shashank Gupta and Dongfu Jiang and Luke Zettlemoyer and Pang Wei Koh and Noah A. Smith and Faeze Brahman and Pradeep Dasigi and Akari Asai},
+  author = {Zijian Chen and Gonçalo Faria and Jingming Zhuo and Rulin Shao and Shashank Gupta and Dongfu Jiang and Luke Zettlemoyer and Pang Wei Koh and Noah A. Smith and Faeze Brahman and Pradeep Dasigi and Akari Asai},
   year   = {2026},
   url    = {https://allenai.org/papers/dr-tulu2},
 }
