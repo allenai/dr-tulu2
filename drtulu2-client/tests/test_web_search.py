@@ -3,15 +3,19 @@ from unittest import IsolatedAsyncioTestCase
 
 from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
+from fastapi.testclient import TestClient
 from literegistry.services.search_server import SearchRequest, SearchServerConfig
 
+from drtulu2.services.terminal_app import create_terminal_app
 from drtulu2.services.web_search import WebSearchServer
 
 
 class LiveWebTest(IsolatedAsyncioTestCase):
     async def test_serper_filter_and_raw_reader(self):
         visits = []
-        raw = "Title: Test\nURL Source: https://example.org/page\n\nMarkdown Content:\n# Body"
+        raw = "Title: Test\nURL Source: https://example.org/page\nPublished Time: 2026-02-15\n\nMarkdown Content:\n# Body"
+        warning = "Title: Example\nWarning: CAPTCHA required\n\nMarkdown Content:\n"
+
         async def query(req):
             return web.json_response({"organic": [{"link": "https://google.com/goto/"}],
                                       "answerBox": {"link": "https://hf.co/a", "answer": "hidden"}})
@@ -23,6 +27,8 @@ class LiveWebTest(IsolatedAsyncioTestCase):
             self.assertEqual(req.headers["Authorization"], "Bearer test")
             self.assertNotIn("X-Return-Format", req.headers)
             self.assertNotEqual(req.headers.get("Accept"), "application/json")
+            if req.path.endswith("/captcha"):
+                return web.Response(text=warning)
             return web.Response(text=raw.replace("https://example.org/page", "https://cdn.hf.co/page")
                                 if req.path.endswith("/redirect") else raw)
         upstream = web.Application()
@@ -44,5 +50,16 @@ class LiveWebTest(IsolatedAsyncioTestCase):
                     self.assertIsNone(response.data)
                 response = await worker.execute(SearchRequest(mode="url", url="https://example.org/page"))
                 self.assertEqual(response.data["raw"], raw)
-                self.assertEqual(response.data["content"], "# Body")
-                self.assertEqual(len(visits), 2)
+                self.assertEqual(response.data["content"], raw)
+                with TestClient(create_terminal_app()) as terminal:
+                    def browse(content, command):
+                        result = terminal.post("/terminal", json={"contents": content, "command": command})
+                        result.raise_for_status()
+                        return result.json()["stdout"]
+
+                    self.assertEqual(browse(response.data["content"], "cat"), raw)
+                    self.assertEqual(browse(response.data["content"], "grep 'Published Time'"),
+                                     "Published Time: 2026-02-15\n")
+                    captcha = await worker.execute(SearchRequest(mode="url", url="https://example.org/captcha"))
+                    self.assertEqual(browse(captcha.data["content"], "cat"), warning)
+                self.assertEqual(len(visits), 3)

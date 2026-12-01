@@ -59,7 +59,7 @@ def reader_page(raw, url):
     page = {"url": url, "title": "", "raw": raw, "content": raw}
     marker = CONTENT_MARKER.search(raw) if raw.startswith("Title: ") else None
     if marker:
-        page["content"] = raw[marker.end():]
+        # The browse client passes content verbatim to the terminal, including Reader metadata.
         for line in raw[:marker.start()].splitlines():
             if line.startswith("Title: "):
                 page["title"] = line.removeprefix("Title: ")
