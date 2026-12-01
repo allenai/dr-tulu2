@@ -46,7 +46,7 @@ def write_collection(parquet_dir: Path, output: Path) -> int:
 
 
 def build(name: str, destination: Path, threads: int):
-    repo = f"allenai/drtulu2-{name}"
+    repo = f"allenai/dr-tulu2-{name}"
     revision, expected_count = RELEASES[name]
     snapshot = Path(snapshot_download(repo, repo_type="dataset", revision=revision, allow_patterns="corpus/*.parquet"))
     with tempfile.TemporaryDirectory(prefix=f".{name}-", dir=destination.parent) as tmp:

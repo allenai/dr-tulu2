@@ -1,19 +1,19 @@
 # DR Tulu 2: Scaling Simulated Environments for Deep Research Agents
 
-[Paper](https://allenai.org/papers/dr-tulu2) · [Model](https://huggingface.co/allenai/DR-Tulu2-4B) · [Hugging Face collection](https://huggingface.co/collections/allenai/dr-tulu2) · [Blog post](https://allenai.org/blog/dr-tulu2)
+[Paper](https://allenai.org/papers/dr-tulu2) · [Model: allenai/DR-Tulu2-4B](https://huggingface.co/allenai/DR-Tulu2-4B) · [Hugging Face collection](https://huggingface.co/collections/allenai/dr-tulu2) · [Blog post](https://allenai.org/blog/dr-tulu2)
 
 This is the official repository for **DR Tulu 2**, a 4B-parameter deep research agent trained entirely in simulated search environments. For each training task, we construct both a research question and a searchable collection of documents. The agent can then issue queries, open documents, and refine its search over many steps. Serving the collection locally lets us scale these reinforcement learning rollouts without paying for each query or waiting on external API rate limits.
 
 
 <div align="center">
-  <a href="assets/method-overview.pdf"><img src="assets/method-overview.png" alt="DR Tulu 2 method overview" width="800"></a>
+  <a href="assets/teaser.pdf"><img src="assets/teaser.png" alt="DR Tulu 2 accuracy versus inference cost, live-web accuracy after simulated training, search cost and latency, and training throughput" width="800"></a>
 </div>
 
 ## Overview
 
 - **Evaluation client.** A Verifiers environment connects the model served by vLLM to search and terminal tools. The client generates answers, records tool calls, and grades BrowseComp-Plus runs. [Client guide](drtulu2-client/README.md)
 - **RL training.** The training directory contains the Prime-RL image build, the three release recipes, and multi-node launchers for Slurm and Beaker. [Training guide](drtulu2-training/README.md)
-- **Search datastores.** Build local BM25 indexes from the [General Web](https://huggingface.co/datasets/allenai/drtulu2-web), [Finance](https://huggingface.co/datasets/allenai/drtulu2-finance), and [Science](https://huggingface.co/datasets/allenai/drtulu2-science) corpora on Hugging Face. [Index builder](drtulu2-client/build_hf_indexes.sh)
+- **Search datastores.** Build local BM25 indexes from the [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web), [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance), and [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) corpora on Hugging Face. [Index builder](drtulu2-client/build_hf_indexes.sh)
 
 ## Quick start
 
@@ -58,9 +58,9 @@ The release follows a three-stage checkpoint sequence. BrowseComp step 400 initi
 
 | Stage | Starting policy | Selected checkpoint | Training dataset |
 | --- | --- | --- | --- |
-| [BrowseComp](drtulu2-training/configs/browsecomp.toml) | Qwen3.5-4B | Step 400 | [General Web](https://huggingface.co/datasets/allenai/drtulu2-web) |
-| [SEC100](drtulu2-training/configs/sec100.toml) | BrowseComp step 400 | Step 200 | [Finance](https://huggingface.co/datasets/allenai/drtulu2-finance) |
-| [Science100](drtulu2-training/configs/science100.toml) | SEC100 step 200 | Step 100 | [Science](https://huggingface.co/datasets/allenai/drtulu2-science) |
+| [BrowseComp](drtulu2-training/configs/browsecomp.toml) | Qwen3.5-4B | Step 400 | [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web) |
+| [SEC100](drtulu2-training/configs/sec100.toml) | BrowseComp step 400 | Step 200 | [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance) |
+| [Science100](drtulu2-training/configs/science100.toml) | SEC100 step 200 | Step 100 | [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) |
 
 For image builds, tool service setup, and cluster submission commands, see the [training guide](drtulu2-training/README.md).
 

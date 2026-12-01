@@ -2,6 +2,8 @@
 
 [browsecomp-plus.json](browsecomp-plus.json) supplies the defaults for the installed Verifiers environment and `eval.sh generate`.
 
+The released checkpoint for evaluation is [allenai/DR-Tulu2-4B](https://huggingface.co/allenai/DR-Tulu2-4B).
+
 ## Live-web evaluation questions
 
 | Benchmark | Questions | Question file | Source split |
@@ -52,4 +54,4 @@ The release followed the BrowseComp mask step 400 → SEC100 v2 step 200 → Sci
 | Science100 | [Science training from SEC step 200](../../../drtulu2-training/configs/science100.toml) | [Science step 100 on the three web benchmarks](evaluations/science100-mask400-sec200-web-rawjina-20261116/) |
 | FrontierScience | [Initial and R2 training](experiments/search-agent-frontier-science-001/) | R2 step 140 on [Olympiad](evaluations/frontier-science-001-r2-step140-frontierscience-olympiad-web-256k.yaml) and [Research](evaluations/frontier-science-001-r2-step140-frontierscience-research-web-256k.yaml) |
 
-The three release TOMLs run with the trainer in this repository. The BrowseComp questions are included. Supply the stage checkpoints and external datasets at the paths in each recipe. The published training environments are [General Web](https://huggingface.co/datasets/allenai/drtulu2-web), [Finance](https://huggingface.co/datasets/allenai/drtulu2-finance), and [Science](https://huggingface.co/datasets/allenai/drtulu2-science). See the [training guide](../../../drtulu2-training/README.md) for launch commands.
+The three release TOMLs run with the trainer in this repository. The BrowseComp questions are included. Supply the stage checkpoints and external datasets at the paths in each recipe. The published training environments are [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web), [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance), and [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science). See the [training guide](../../../drtulu2-training/README.md) for launch commands.

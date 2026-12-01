@@ -1,4 +1,4 @@
-# Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/drtulu2-science
+# Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/dr-tulu2-science
 max_steps = 300
 output_dir = "/runs/search-agent-science100-legacy-bf16-mask400-sec200"
 clean_output_dir = false

@@ -1,6 +1,6 @@
 # DR Tulu 2 eval client
 
-Run the following commands from `drtulu2-client/`. The GPU image serves the model with vLLM. The CPU image runs search, the terminal, the Verifiers rollout driver, and the grader. [Training and evaluation configs](drtulu2/configs/README.md)
+Run the following commands from `drtulu2-client/`. The GPU image serves the released model, [allenai/DR-Tulu2-4B](https://huggingface.co/allenai/DR-Tulu2-4B), with vLLM. The CPU image runs search, the terminal, the Verifiers rollout driver, and the grader. [Training and evaluation configs](drtulu2/configs/README.md)
 
 ## Prepare the images
 
