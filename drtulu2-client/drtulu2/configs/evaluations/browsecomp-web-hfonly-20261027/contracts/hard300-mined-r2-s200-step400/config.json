@@ -1,0 +1,128 @@
+{
+  "workspace": "ai2/oe-agents",
+  "clusters": [
+    "ai2/jupiter"
+  ],
+  "min_runtime_hours": 1,
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "min_p": 0.0,
+    "max_completion_tokens": 32768,
+    "extra_body": {
+      "presence_penalty": 0.0,
+      "repetition_penalty": 1.0
+    }
+  },
+  "recall_reference": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/inputs/540847763d8e1a5faea8fd5ebc7c53a99bd350c4b8e2803a84ae8824a7eff8f0-validation-retrieval.jsonl",
+  "support_dir": "/weka/stevenc/tmax/lucene_files",
+  "dataset": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/inputs/d32a4f819b4437200bac1c9540bc25a42d4c61b71fc6794ae91a4fa19be36ced-validation.jsonl",
+  "corpus": "/weka/stevenc/tmax/indexes/browsecomp-plus/corpus.jsonl",
+  "index": "/weka/stevenc/tmax/indexes/browsecomp-plus/bm25",
+  "count": 200,
+  "concurrency": 16,
+  "interval": 20,
+  "benchmark": "browsecomp-plus-bm25-ranked-n200",
+  "retrieval_backend": "literegistry",
+  "root": "/weka/stevenc/prime-rl-sources/e063ff5dc015aa8326efd4adeb27583962fe57073bad5a87137bf0d1a5800aac/source",
+  "output_dir": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200",
+  "run_id": "8faea21e4b0c4109a43888ac4a7f7dc9",
+  "input_manifest": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/submissions/15e8bd75d57346618c0855949f87931d/manifest.json",
+  "max_steps": 400,
+  "name": "stevenc-search-agent-hard300-mined-mask-bm25-r2-s200",
+  "model": "Qwen/Qwen3.5-4B",
+  "judge_model": "Qwen/Qwen3.8-27B",
+  "judge_response_extraction": "final-content",
+  "inference": {
+    "gpu_memory_utilization": 0.85,
+    "api_server_count": 4,
+    "enable_prefix_caching": true,
+    "server": {
+      "host": "127.0.0.1",
+      "port": 8000
+    },
+    "model": {
+      "name": "Qwen/Qwen3.5-4B",
+      "max_model_len": 262144,
+      "dtype": "bfloat16",
+      "tool_call_parser": "qwen3_coder",
+      "reasoning_parser": "qwen3"
+    },
+    "parallel": {
+      "tp": 1,
+      "dp": 4
+    },
+    "vllm_extra": {
+      "language_model_only": true,
+      "mamba_ssm_cache_dtype": "float32"
+    },
+    "env_vars": {
+      "VLLM_ATTENTION_BACKEND": "FLASH_ATTN",
+      "VLLM_USE_TRITON_FLASH_ATTN": "1"
+    }
+  },
+  "environment": {
+    "id": "search_agent.environment",
+    "args": {
+      "dataset": "/weka/stevenc/data-dr/hard300_curriculum/training/positives-bm25-v1/train.jsonl",
+      "split": "train",
+      "search_server_url": "http://127.0.0.1:1212/search",
+      "terminal_server_url": "http://127.0.0.1:1212/terminal",
+      "local_search_model_path": "localsearch:bc-rl-v1",
+      "terminal_truncation": 10000,
+      "webterminal_max_content_length": 64000,
+      "judge_model_path": "Qwen/Qwen3.8-27B",
+      "judge_server_url": "http://127.0.0.1:1212/v1",
+      "judge_timeout": 240,
+      "judge_max_retries": 5,
+      "judge_mode": "extract_then_judge",
+      "judge_policy_model": "Qwen/Qwen3.5-4B",
+      "judge_seed": 42,
+      "timeout": 65,
+      "max_retries": 3,
+      "max_tool_calls": 150,
+      "max_turns": 151,
+      "tool_stderr_penalty": 0.05,
+      "missing_final_answer_penalty": -1.0,
+      "token_budget_warning_fraction": 0.1,
+      "turn_budget_warning_fraction": 0.1,
+      "judge_prompts_path": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/inputs/1e24d8ea3a843d1269af4a9a797a4932bcb213971ca3f0a1573f8be13d823bac-browsecomp-open-instruct.json",
+      "prompt": {
+        "template_path": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/inputs/f49da799caf0cc7d0536f2c40c6183f9b2c7e314065e41716641c6a5675ae348-prompt.json",
+        "final_warning_path": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/inputs/ea0d50b3cc68a8d87b12b96528e17e5c582b94d061c26d0d917fe4999f5965fe-final-warning.txt"
+      },
+      "tools": {
+        "search": {
+          "interface": "query_only",
+          "num_results": 10,
+          "description_path": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/inputs/e8618c2ab3d903b2399eef62aaeaffabf438d64ba65fad06457fb902f8ddbe3d-search-description.txt"
+        },
+        "webterminal": {
+          "description_path": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/inputs/f01384f74eb23b57aff174d0b2a110d932a19400479fff6bb6fb86a1d5746de9-webterminal-description.txt"
+        }
+      }
+    },
+    "extra_env_kwargs": {
+      "max_total_completion_tokens": 262144,
+      "max_seq_len": 262144
+    }
+  },
+  "renderer": {
+    "name": "qwen3.5",
+    "enable_thinking": true,
+    "thinking_retention": "tool_cycle"
+  },
+  "seq_len": 262144,
+  "max_completion_tokens": 32768,
+  "checkpoint": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/weights/step_400",
+  "step": 400,
+  "state": "/weka/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/evaluations/step_400",
+  "contract_origin": {
+    "environment": "/weka/oe-adapt-default/stevenc/prime-rl/outputs/search-agent-hard300-mined-mask-bm25-r2-s200/evaluations/step_400/config.json",
+    "environment_sha256": "f721be0734594da77ea0e61408d4dad6446fe90d23ae3d4cab0fc3a5998597ec",
+    "inference_runtime": "/weka/oe-adapt-default/stevenc/prime-rl/configs/evaluations/contracts/curated100-quote-v3-h100-dp4-256k/config.json",
+    "inference_runtime_sha256": "2490a77e2df17d89696cea72aefc8c24799472ebb4a4f41788e8e31c5ab91b60",
+    "note": "Saved actor prompt/tools/renderer and run identity; established H100 BF16 TP1/DP4 runtime with FP32 Mamba SSM cache. Context and total output 262144; per-response output 32768. Web backend, shared caching, HF-only blocklist."
+  }
+}

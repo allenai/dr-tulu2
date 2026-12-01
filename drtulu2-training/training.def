@@ -1,0 +1,18 @@
+Bootstrap: dockerfile
+From: {{ checkout }}
+Filename: Dockerfile.cuda
+BuildArgs: VERIFIERS_PRETEND_VERSION=0.2.2.dev49 RENDERERS_PRETEND_VERSION=0.1.9.dev10
+
+%files
+    ../drtulu2-client/pyproject.toml /tmp/client/pyproject.toml
+    ../drtulu2-client/drtulu2 /tmp/client/drtulu2
+    data /opt/drtulu2/data
+    configs /opt/drtulu2/configs
+    run_training.sh /usr/local/bin/run_training.sh
+
+%post
+    uv pip install --python /app/.venv/bin/python --no-deps /tmp/client
+    uv pip install --python /app/.venv/bin/python literegistry-tool-client==0.1.2
+
+%runscript
+    exec /app/docker-entrypoint.sh "$@"

@@ -1,0 +1,12 @@
+**
+!drtulu2-training/
+!drtulu2-training/requirements-services.txt
+!drtulu2-training/gateway.py
+!drtulu2-training/install_scripts/
+!drtulu2-training/install_scripts/install_services.sh
+!drtulu2-client/
+!drtulu2-client/drtulu2/
+!drtulu2-client/drtulu2/services/
+!drtulu2-client/drtulu2/services/terminal_app.py
+!drtulu2-client/drtulu2/services/domains.py
+!drtulu2-client/drtulu2/services/web_search.py

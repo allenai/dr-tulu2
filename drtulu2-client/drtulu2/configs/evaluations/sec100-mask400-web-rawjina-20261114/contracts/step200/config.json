@@ -1,0 +1,135 @@
+{
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "min_p": 0.0,
+    "max_completion_tokens": 32768,
+    "extra_body": {
+      "presence_penalty": 0.0,
+      "repetition_penalty": 1.0
+    }
+  },
+  "recall_reference": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/inputs/cf6932004338471e1c2bbacd8f4a573c729008bc6f3de53958b94e61d507d022-validation-retrieval.jsonl",
+  "support_dir": "/weka/stevenc/tmax/lucene_files",
+  "dataset": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/inputs/4c81772428ec3caf58f308e00d398f39112308f6f6929d7e13b96ec9e1c51817-validation.jsonl",
+  "corpus": "/weka/stevenc/data-dr/sec/prime_rl/data/corpus.jsonl",
+  "index": "/weka/stevenc/data-dr/sec/datastore_jina/bm25_legacy",
+  "count": 200,
+  "concurrency": 16,
+  "interval": 20,
+  "steps": [
+    0,
+    40,
+    100,
+    140,
+    200
+  ],
+  "workspace": "ai2/oe-agents",
+  "clusters": [
+    "ai2/jupiter"
+  ],
+  "min_runtime_hours": 3,
+  "retrieval_backend": "literegistry",
+  "retrieval_image": "01M27G8XCZ3TMKS6Q0QJWS0CG9",
+  "root": "/weka/stevenc/prime-rl-sources/6b749afade772e816aabdf8dec04fb1fe6a83d805d673a52e8c2f08a5bf2c739/source",
+  "output_dir": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400",
+  "run_id": "2cd72ac96f744c80846f7d3ff93ed7fb",
+  "input_manifest": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/submissions/3f86a70535ba41b9a01c7f83f4acad58/manifest.json",
+  "max_steps": 200,
+  "name": "stevenc-search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400",
+  "model": "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask/weights/step_400",
+  "judge_model": "Qwen/Qwen3.8-27B",
+  "judge_response_extraction": "final-content",
+  "inference": {
+    "gpu_memory_utilization": 0.85,
+    "api_server_count": 4,
+    "enable_prefix_caching": true,
+    "server": {
+      "host": "127.0.0.1",
+      "port": 8000
+    },
+    "model": {
+      "name": "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask/weights/step_400",
+      "max_model_len": 262144,
+      "tool_call_parser": "qwen3_coder",
+      "reasoning_parser": "qwen3",
+      "dtype": "bfloat16"
+    },
+    "vllm_extra": {
+      "language_model_only": true,
+      "mamba_ssm_cache_dtype": "float32"
+    },
+    "env_vars": {
+      "VLLM_ATTENTION_BACKEND": "FLASH_ATTN",
+      "VLLM_USE_TRITON_FLASH_ATTN": "1"
+    },
+    "parallel": {
+      "tp": 1,
+      "dp": 4
+    }
+  },
+  "environment": {
+    "id": "search_agent.environment",
+    "args": {
+      "dataset": "/weka/stevenc/data-dr/sec/select_100_questions/data/sec100-v2/questions.jsonl",
+      "split": "train",
+      "search_server_url": "http://127.0.0.1:1212/search",
+      "terminal_server_url": "http://127.0.0.1:1212/terminal",
+      "local_search_model_path": "localsearch:sec100-v2-legacy",
+      "judge_prompts_path": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/inputs/af87a08f2cafb31cd759381e4f7783028fda839e8e877689dbfc1947f9a8ab79-judge-prompts.json",
+      "terminal_truncation": 10000,
+      "webterminal_max_content_length": 64000,
+      "judge_model_path": "Qwen/Qwen3.8-27B",
+      "judge_server_url": "http://127.0.0.1:1212/v1",
+      "judge_timeout": 240,
+      "judge_max_retries": 5,
+      "judge_mode": "extract_then_judge",
+      "judge_policy_model": "Qwen/Qwen3.5-4B",
+      "judge_seed": 42,
+      "timeout": 65,
+      "max_retries": 3,
+      "max_tool_calls": 150,
+      "max_turns": 151,
+      "tool_stderr_penalty": 0.05,
+      "missing_final_answer_penalty": -1.0,
+      "token_budget_warning_fraction": 0.1,
+      "turn_budget_warning_fraction": 0.1,
+      "prompt": {
+        "template_path": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/inputs/f49da799caf0cc7d0536f2c40c6183f9b2c7e314065e41716641c6a5675ae348-prompt.json",
+        "final_warning_path": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/inputs/ea0d50b3cc68a8d87b12b96528e17e5c582b94d061c26d0d917fe4999f5965fe-final-warning.txt"
+      },
+      "tools": {
+        "search": {
+          "interface": "query_only",
+          "num_results": 10,
+          "description_path": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/inputs/e8618c2ab3d903b2399eef62aaeaffabf438d64ba65fad06457fb902f8ddbe3d-search-description.txt"
+        },
+        "webterminal": {
+          "description_path": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/inputs/f01384f74eb23b57aff174d0b2a110d932a19400479fff6bb6fb86a1d5746de9-webterminal-description.txt"
+        }
+      }
+    },
+    "extra_env_kwargs": {
+      "max_total_completion_tokens": 262144,
+      "max_seq_len": 262144
+    }
+  },
+  "renderer": {
+    "name": "qwen3.5",
+    "enable_thinking": true,
+    "thinking_retention": "tool_cycle"
+  },
+  "seq_len": 262144,
+  "max_completion_tokens": 32768,
+  "checkpoint": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/weights/step_200",
+  "step": 200,
+  "state": "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/evaluations/step_200",
+  "contract_origin": {
+    "environment": "/weka/oe-adapt-default/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/evaluations/step_200/config.json",
+    "environment_sha256": "f0049985f5743929fff46a0a3c4d0b52aae1ff66f6e773f5080b6d2a9a63bc34",
+    "inference_runtime": "/weka/oe-adapt-default/stevenc/prime-rl/configs/evaluations/browsecomp-web-hfonly-20261027/contracts/hard300-mined-r2-s200-step400/config.json",
+    "inference_runtime_sha256": "94aa3dec52b9fcae10b3365732afc6884aea733ba1b36f7027f71bab8bccfb30",
+    "note": "Saved search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400 step-200 actor prompt, tools, renderer and training identity with the H100 BF16 TP1/DP4 runtime overrides of the current web sets. Context and total output 262144; per-response output 32768. Live-web backend, Jina default format and the v2 cache are selected in the request."
+  }
+}

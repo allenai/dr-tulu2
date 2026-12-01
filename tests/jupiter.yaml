@@ -1,0 +1,15 @@
+version: v2
+description: Install and test the client and training CPU services on a single Jupiter machine
+budget: ai2/oe-omai
+tasks:
+  - name: cpu-services
+    image: {docker: "ubuntu:24.04"}
+    constraints: {cluster: [ai2/jupiter]}
+    context: {priority: urgent, minRuntime: 10m, autoResume: false}
+    command: [bash, /repo/tests/run_cpu_services.sh]
+    datasets:
+      - mountPath: /repo
+        source: {beaker: SOURCE_DATASET_ID}
+    envVars:
+      - {name: SERPER_API_KEY, secret: SERPER_API_KEY}
+      - {name: JINA_API_KEY, secret: JINA_API_KEY}

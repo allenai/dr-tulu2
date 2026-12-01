@@ -1,0 +1,51 @@
+source_validation: contracts/step100/config.json
+checkpoint: ../../../outputs/search-agent-science100-legacy-bf16-mask400-sec200/weights/step_100
+dataset: ../data/frontierscience-research.jsonl
+output_dir: ../../../outputs/benchmarks/science100-mask400-sec200-web-rawjina-20261116/step100-fsr-seed45
+name: science100-mask400-sec200-step100-fsr-seed45-web-hfonly-rawjina-20261116
+benchmark: frontierscience
+benchmark_split: research
+search_backend: web
+serper_secret: stevenc_SERPER_API_KEY
+jina_secret: JINA_API_KEY
+workspace: ai2/oe-agents
+cluster: ai2/jupiter
+concurrency: 8
+priority: urgent
+min_runtime_seconds: 3600
+native_grading: false
+auto_resume: true
+web_cache: true
+web_cache_dir: /weka/stevenc/cache/prime-rl/web/v2
+web_jina_return_format: default
+web_blocked_domains:
+- huggingface.co
+- hf.co
+web_blocked_github_repos: []
+web_blocked_url_prefixes: []
+web_blocked_hf_datasets: []
+web_blocked_arxiv_ids: []
+execution:
+  mode: data_parallel
+  gpu_count: 1
+  tensor_parallel_size: 1
+  seed: 45
+  client_pool_size: 1
+  client_endpoint: server
+  host_networking: false
+  expected_gpu_name: NVIDIA H100 80GB HBM3
+  required_log_messages:
+  - Using FLASH_ATTN attention backend
+  - Using FlashInfer GDN prefill kernel
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_completion_tokens: 32768
+  extra_body:
+    presence_penalty: 1.5
+    repetition_penalty: 1.0
+web_resolve_google_links: true
+web_resolve_max_concurrent_requests: 64
+performance_monitor: true

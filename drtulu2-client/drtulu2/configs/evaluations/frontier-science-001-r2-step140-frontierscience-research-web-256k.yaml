@@ -1,0 +1,36 @@
+source_validation: contracts/frontierscience-web-256k/config.json
+checkpoint: ../../outputs/search-agent-frontier-science-001-r2/weights/step_140
+dataset: data/frontierscience-research.jsonl
+output_dir: ../../outputs/benchmarks/frontier-science-001-r2-step140-frontierscience-research-web-256k
+name: frontier-science-001-r2-step140-frontierscience-research-web-256k
+benchmark: frontierscience
+benchmark_split: research
+search_backend: web
+serper_secret: stevenc_SERPER_API_KEY
+jina_secret: JINA_API_KEY
+workspace: ai2/oe-agents
+cluster: ai2/jupiter
+concurrency: 64
+priority: urgent
+min_runtime_seconds: 3600
+native_grading: false
+auto_resume: false
+execution:
+  mode: data_parallel
+  gpu_count: 4
+  client_pool_size: 1
+  client_endpoint: backend
+  host_networking: false
+  expected_gpu_name: NVIDIA H100 80GB HBM3
+  required_log_messages:
+  - Using FLASH_ATTN attention backend
+  - Using FlashInfer GDN prefill kernel
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_completion_tokens: 32768
+  extra_body:
+    presence_penalty: 1.5
+    repetition_penalty: 1.0

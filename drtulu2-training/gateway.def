@@ -1,0 +1,17 @@
+Bootstrap: docker
+From: python:3.12-slim-bookworm
+
+%files
+    requirements-services.txt /tmp/requirements-services.txt
+    install_scripts/install_services.sh /tmp/install_services.sh
+    launch_terminals.sh /app/launch_terminals.sh
+    gateway.py /app/gateway.py
+    ../drtulu2-client/drtulu2/services/terminal_app.py /app/drtulu2/services/terminal_app.py
+    ../drtulu2-client/drtulu2/services/domains.py /app/drtulu2/services/domains.py
+    ../drtulu2-client/drtulu2/services/web_search.py /app/drtulu2/services/web_search.py
+
+%post
+    sh /tmp/install_services.sh
+
+%runscript
+    exec python -m uvicorn --app-dir /app gateway:create_app --factory "$@"

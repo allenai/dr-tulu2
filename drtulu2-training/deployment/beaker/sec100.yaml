@@ -1,0 +1,39 @@
+# Submit with deploy_beaker.sh using the sec100 training recipe.
+version: v2
+description: DR Tulu 2 sec100 training
+budget: ai2/oe-omai
+tasks:
+  - name: sec100-training
+    image:
+      beaker: ${BEAKER_TRAINING_IMAGE}
+    replicas: 4
+    leaderSelection: true
+    synchronizedStartTimeout: 4h
+    hostNetworking: true
+    propagateFailure: true
+    propagatePreemption: true
+    resources:
+      gpuCount: 8
+    constraints:
+      cluster: [ai2/holmes]
+    context:
+      priority: urgent
+      minRuntime: 8h
+      autoResume: false
+    envVars:
+      # For online logging, add {name: WANDB_API_KEY, secret: YOUR_WORKSPACE_SECRET}.
+      - {name: HF_HOME, value: /weka/allennlp/.cache}
+      - {name: WANDB_RESUME, value: allow}
+      - {name: RENDEZVOUS_TIMEOUT_SECONDS, value: "28800"}
+    datasets:
+      - mountPath: /weka
+        source:
+          weka: oe-adapt-default
+    command:
+      - bash
+      - ${output}/launch/node.sh
+      - ${output}/launch/worker.py
+      - ${output}
+      - "2"
+      - "4"
+      - "8"

@@ -1,0 +1,43 @@
+source_validation: contracts/001-3-mask-h100-dp4-256k/config.json
+checkpoint: ../../outputs/search-agent-001-3-mask/weights/step_0
+dataset: data/text-benchmarks-20261023/hle-verified-gold-text.jsonl
+output_dir: ../../outputs/benchmarks/qwen35-4b-base-hle-verified-gold-text-web-h100-dp4-256k-20261023
+name: qwen35-4b-base-hle-verified-gold-text-web-h100-dp4-256k-20261023
+benchmark: hle-verified-gold-text
+search_backend: web
+serper_secret: stevenc_SERPER_API_KEY
+jina_secret: JINA_API_KEY
+workspace: ai2/oe-agents
+cluster: ai2/jupiter
+concurrency: 64
+priority: urgent
+min_runtime_seconds: 3600
+native_grading: false
+auto_resume: true
+execution:
+  mode: data_parallel
+  gpu_count: 4
+  client_pool_size: 1
+  client_endpoint: backend
+  host_networking: false
+  expected_gpu_name: NVIDIA H100 80GB HBM3
+  required_log_messages:
+  - Using FLASH_ATTN attention backend
+  - Using FlashInfer GDN prefill kernel
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_completion_tokens: 32768
+  extra_body:
+    presence_penalty: 1.5
+    repetition_penalty: 1.0
+web_cache: true
+web_blocked_domains:
+- huggingface.co
+- hf.co
+web_blocked_github_repos:
+- SKYLENAGE-AI/HLE-Verified
+- EnvCommons/HLE-Verified
+- centerforaisafety/hle
