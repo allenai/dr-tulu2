@@ -62,13 +62,13 @@ For BrowseComp-Plus, serve the checkpoint with vLLM, start the tools with the be
 
 ## Training
 
-The release follows a three-stage checkpoint sequence. BrowseComp step 400 initializes SEC100, SEC100 step 200 initializes Science100, and Science100 step 100 is the final evaluation checkpoint.
+The release follows a three-stage checkpoint sequence. General Web step 400 initializes Finance, Finance step 200 initializes Science, and Science step 100 is the final evaluation checkpoint.
 
 | Stage | Starting policy | Selected checkpoint | Training dataset |
 | --- | --- | --- | --- |
-| [BrowseComp](drtulu2-training/configs/browsecomp.toml) | Qwen3.5-4B | Step 400 | [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web) |
-| [SEC100](drtulu2-training/configs/sec100.toml) | BrowseComp step 400 | Step 200 | [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance) |
-| [Science100](drtulu2-training/configs/science100.toml) | SEC100 step 200 | Step 100 | [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) |
+| [General Web](drtulu2-training/configs/general-web.toml) | Qwen3.5-4B | Step 400 | [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web) |
+| [Finance](drtulu2-training/configs/finance.toml) | General Web step 400 | Step 200 | [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance) |
+| [Science](drtulu2-training/configs/science.toml) | Finance step 200 | Step 100 | [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) |
 
 For image builds, tool service setup, and cluster submission commands, see the [training guide](drtulu2-training/README.md).
 

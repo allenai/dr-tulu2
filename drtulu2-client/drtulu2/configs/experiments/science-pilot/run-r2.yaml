@@ -18,7 +18,7 @@ service:
   min_runtime_hours: 0
   model_min_runtime_hours: 8
   omit_service_resources: true
-  name_prefix: stevenc-search-agent-frontier-science-001-r2
+  name_prefix: drtulu2-science-pilot-r2
   gateway_workers: 32
   python_replicas: 0
   web_search_replicas: 0

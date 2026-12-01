@@ -53,7 +53,7 @@ keep_interval = "None"
 
 [wandb]
 project = "search-agent"
-name = "stevenc-search-agent-frontier-science-001-r2"
+name = "drtulu2-science-pilot-r2"
 tags = ["prime-rl", "frontier-science", "grouped-rubrics", "legacy-bm25", "webterminal", "mask", "bf16", "fa2", "16-16-1"]
 
 [orchestrator]
