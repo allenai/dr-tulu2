@@ -1,9 +1,9 @@
-# Submit with deploy_beaker.sh using the sec100 training recipe.
+# Submit with deploy_beaker.sh using the Finance training recipe.
 version: v2
-description: DR Tulu 2 sec100 training
+description: DR Tulu 2 Finance training
 budget: ai2/oe-omai
 tasks:
-  - name: sec100-training
+  - name: finance-training
     image:
       beaker: ${BEAKER_TRAINING_IMAGE}
     replicas: 4

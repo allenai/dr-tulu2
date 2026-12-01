@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./run_browsecomp.sh docker|apptainer|uv [--dry-run]
+# Usage: ./run_general_web.sh docker|apptainer|uv [--dry-run]
 set -euo pipefail
 if (( $# < 1 || $# > 2 )) || [[ ! $1 =~ ^(docker|apptainer|uv)$ || ${2:---dry-run} != --dry-run ]]; then
     echo "Usage: $0 docker|apptainer|uv [--dry-run]" >&2
@@ -7,7 +7,7 @@ if (( $# < 1 || $# > 2 )) || [[ ! $1 =~ ^(docker|apptainer|uv)$ || ${2:---dry-ru
 fi
 runtime=$1
 shift
-run=$(mktemp -d "$PWD/browsecomp-run.XXXXXX")
+run=$(mktemp -d "$PWD/general-web-run.XXXXXX")
 echo "Training output: $run/output"
 args=(run_training.sh /opt/drtulu2/configs/testing/two-gpu.toml /runs/output "$@")
 case "$runtime" in

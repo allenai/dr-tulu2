@@ -1,10 +1,10 @@
-max_steps = 800
-output_dir = "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask"
+# Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/dr-tulu2-finance
+max_steps = 300
+output_dir = "/runs/finance"
 clean_output_dir = false
 
 [trainer]
 enable_token_export = false
-artifact_dir = "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask/artifacts"
 
 [trainer.loss]
 type = "default"
@@ -14,7 +14,7 @@ dppo_mask_low = 0.2
 dppo_mask_high = 0.2
 
 [trainer.model]
-name = "Qwen/Qwen3.5-4B"
+name = "/runs/general-web/weights/step_400"
 seq_len = 524288
 cp = 1
 dp_replicate = 16
@@ -44,17 +44,13 @@ betas2 = 0.95
 type = "constant"
 
 [trainer.ckpt]
-save_initial_weights = true
-require_orchestrator = true
 
 [trainer.ckpt.weights]
-keep_last = "None"
-keep_interval = "None"
 
 [wandb]
 project = "search-agent"
-name = "stevenc-search-agent-001-3-mask"
-tags = ["prime-rl", "001-prompt-ablation", "webterminal", "16-16-1", "bf16", "fa2", "group-token-mean", "group-sampling", "mask"]
+name = "drtulu2-finance"
+tags = ["prime-rl", "sec", "finance", "webterminal", "16-16-1", "bf16-optim", "bf16-reduce", "lr-4e-6", "adam-betas-0.95-0.95", "eps-1e-12", "missing-final-penalty-1", "fa2", "group-token-mean", "group-sampling", "mask", "legacy-bm25", "from-bc-mask-step400", "sequential"]
 
 [orchestrator]
 batch_size = 256
@@ -62,20 +58,13 @@ group_size = 32
 seq_len = 131072
 max_off_policy_steps = 4
 oversampling_factor = 2
-preserve_prompt_groups = true
 max_inflight_episodes = 512
-artifact_dir = "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask/artifacts"
-artifact_gibberish_workers = 4
 
-[orchestrator.group_sampling]
-zero_variance_filter = true
-filter_basis = "reward"
-sample_full_batch = false
-zero_variance_filter_tol = 1e-6
-max_groups_per_batch = 1024
+[orchestrator.wandb.log_extras]
+samples = false
 
 [orchestrator.model]
-name = "Qwen/Qwen3.5-4B"
+name = "/runs/general-web/weights/step_400"
 
 [orchestrator.train]
 
@@ -92,18 +81,22 @@ min_p = 0.0
 enable_thinking = true
 
 [[orchestrator.train.source]]
-name = "bc-rl-v1-webterminal-train"
-min_valid_group_size = 2
+name = "finance-webterminal-train"
+
+[orchestrator.train.source.serve.pool]
+type = "static"
+num_workers = 32
 
 [orchestrator.train.source.legacy]
-id = "search_agent.environment"
+id = "drtulu2.training.environment"
 
 [orchestrator.train.source.legacy.args]
-dataset = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001/train.jsonl"
+dataset = "/datasets/finance/questions.jsonl"
 split = "train"
 search_server_url = "http://127.0.0.1:1212/search"
 terminal_server_url = "http://127.0.0.1:1212/terminal"
-local_search_model_path = "localsearch:bc-rl-v1"
+local_search_model_path = "localsearch:finance"
+judge_prompts_path = "experiments/finance/prompts/judge-prompts.json"
 terminal_truncation = 10000
 webterminal_max_content_length = 64000
 judge_model_path = "Qwen/Qwen3.8-27B"
@@ -123,16 +116,16 @@ token_budget_warning_fraction = 0.1
 turn_budget_warning_fraction = 0.1
 
 [orchestrator.train.source.legacy.args.prompt]
-template_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/prompt.json"
-final_warning_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/final-warning.txt"
+template_path = "experiments/finance/prompts/prompt.json"
+final_warning_path = "experiments/finance/prompts/final-warning.txt"
 
 [orchestrator.train.source.legacy.args.tools.search]
 interface = "query_only"
 num_results = 10
-description_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/search-description.txt"
+description_path = "experiments/finance/prompts/search-description.txt"
 
 [orchestrator.train.source.legacy.args.tools.webterminal]
-description_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-001-3/webterminal-description.txt"
+description_path = "experiments/finance/prompts/webterminal-description.txt"
 
 [orchestrator.train.source.legacy.extra_env_kwargs]
 max_total_completion_tokens = 131072
@@ -153,7 +146,7 @@ host = "0.0.0.0"
 port = 8000
 
 [inference.model]
-name = "Qwen/Qwen3.5-4B"
+name = "/runs/general-web/weights/step_400"
 trust_remote_code = true
 max_model_len = 131072
 tool_call_parser = "qwen3_coder"
@@ -183,8 +176,9 @@ num_infer_replicas = 1
 type = "nccl"
 
 [ckpt]
-interval = 20
+interval = 10
 keep_last = 3
+keep_interval = 100
 resume_step = -1
 
 [log]

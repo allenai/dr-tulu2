@@ -1,9 +1,9 @@
-# Submit with deploy_beaker.sh using the browsecomp training recipe.
+# Submit with deploy_beaker.sh using the Science training recipe.
 version: v2
-description: DR Tulu 2 browsecomp training
+description: DR Tulu 2 Science training
 budget: ai2/oe-omai
 tasks:
-  - name: browsecomp-training
+  - name: science-training
     image:
       beaker: ${BEAKER_TRAINING_IMAGE}
     replicas: 4

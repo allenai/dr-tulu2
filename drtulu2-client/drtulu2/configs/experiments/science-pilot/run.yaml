@@ -4,8 +4,8 @@ service:
   - bash
   - /weka/stevenc/prime-rl/beaker/runtime/entrypoint.sh
   - services
-  head_registry: file:///weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/runtime/endpoint-files
-  shared_dir: /weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/runtime/services
+  head_registry: sqlite:///weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001/runtime/registry.sqlite3
+  shared_dir: /weka/stevenc/prime-rl/outputs/search-agent-frontier-science-001/runtime
   workspace: ai2/oe-agents-holmes
   budget: ai2/oe-omai
   service_clusters:
@@ -18,7 +18,7 @@ service:
   min_runtime_hours: 0
   model_min_runtime_hours: 8
   omit_service_resources: true
-  name_prefix: stevenc-search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400
+  name_prefix: drtulu2-science-pilot
   gateway_workers: 32
   python_replicas: 0
   web_search_replicas: 0
@@ -26,9 +26,9 @@ service:
   terminal_image: 01M27G8Y678BBF5MWXX6R12BSB
   local_search_replicas: 32
   local_search_startup_timeout: 1800
-  local_search_service_name: localsearch:sec100-v2-legacy
-  local_search_corpus_jsonl: /weka/stevenc/data-dr/sec/select_100_questions/data/sec100-v2/corpus-offset-index.sqlite
-  local_search_index_dir: /weka/stevenc/data-dr/sec/select_100_questions/data/sec100-v2/bm25_legacy
+  local_search_service_name: localsearch:frontier-science
+  local_search_corpus_jsonl: /weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/corpus-offset-index.sqlite
+  local_search_index_dir: /weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/bm25_legacy
   local_search_image: 01M27G8XCZ3TMKS6Q0QJWS0CG9
   local_search_pools: []
   generation_model: Qwen/Qwen3.8-27B
@@ -51,7 +51,7 @@ rl:
   - ai2/holmes
   priority: urgent
   wandb_secret: stevenc_WANDB_API_KEY
-  wandb_run_id: 2cd72ac96f744c80846f7d3ff93ed7fb
+  wandb_run_id: 7ffb2dce21fa470c9b3a74b6b1dd5e64
   min_runtime_hours: 8
   environment:
     LOCAL_SEARCH_SUPPORT_DIR: /weka/stevenc/tmax/lucene_files
@@ -60,10 +60,9 @@ rl:
   mount_path: /weka
   dataset: oe-adapt-default
   working_dir: /weka/stevenc/prime-rl
-  scratch_dir: /weka/stevenc/scratch/prime-rl/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400
   required_services:
     terminal: 32
-    localsearch:sec100-v2-legacy: 32
+    localsearch:frontier-science: 32
     Qwen/Qwen3.8-27B: 1
   rendezvous_timeout_seconds: 28800
 lifecycle:
@@ -81,20 +80,14 @@ evaluation:
     extra_body:
       presence_penalty: 0.0
       repetition_penalty: 1.0
-  recall_reference: configs/experiments/search-agent-sec-001-3/validation-retrieval.jsonl
+  recall_reference: configs/experiments/search-agent-frontier-science-001/validation-retrieval.jsonl
   support_dir: /weka/stevenc/tmax/lucene_files
-  dataset: /weka/stevenc/prime-rl/configs/experiments/search-agent-sec-001-3/validation.jsonl
-  corpus: /weka/stevenc/data-dr/sec/prime_rl/data/corpus.jsonl
-  index: /weka/stevenc/data-dr/sec/datastore_jina/bm25_legacy
+  dataset: /weka/stevenc/prime-rl/configs/experiments/search-agent-frontier-science-001/validation.jsonl
+  corpus: /weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/corpus-offset-index.sqlite
+  index: /weka/stevenc/data-dr/frontier_science_style/local_datastore_2000_20260928/datastore/bm25_legacy
   count: 200
   concurrency: 16
   interval: 20
-  steps: [0, 40, 100, 140, 200, 240, 300]
-  workspace: ai2/oe-agents
-  clusters:
-  - ai2/jupiter
-  min_runtime_hours: 3
-  retrieval_backend: literegistry
-  # Legacy BM25 validation needs the legacy services image; the quote-v3 training image's
-  # pyserini build constructs an OpenAI client at import and dies without OPENAI_API_KEY.
-  retrieval_image: 01M27G8XCZ3TMKS6Q0QJWS0CG9
+  benchmark: frontier-science-rubrics
+  evaluation_kind: validation
+  scope: validation

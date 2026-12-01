@@ -1,10 +1,10 @@
-# Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/dr-tulu2-finance
 max_steps = 300
-output_dir = "/runs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400"
+output_dir = "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400"
 clean_output_dir = false
 
 [trainer]
 enable_token_export = false
+artifact_dir = "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/artifacts"
 
 [trainer.loss]
 type = "default"
@@ -14,7 +14,7 @@ dppo_mask_low = 0.2
 dppo_mask_high = 0.2
 
 [trainer.model]
-name = "/runs/search-agent-001-3-mask/weights/step_400"
+name = "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask/weights/step_400"
 seq_len = 524288
 cp = 1
 dp_replicate = 16
@@ -44,12 +44,16 @@ betas2 = 0.95
 type = "constant"
 
 [trainer.ckpt]
+save_initial_weights = true
+require_orchestrator = true
 
 [trainer.ckpt.weights]
+keep_last = 3
+keep_interval = 20
 
 [wandb]
 project = "search-agent"
-name = "stevenc-search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400"
+name = "drtulu2-finance"
 tags = ["prime-rl", "sec", "sec100-v2", "webterminal", "16-16-1", "bf16-optim", "bf16-reduce", "lr-4e-6", "adam-betas-0.95-0.95", "eps-1e-12", "sec-001-3-mask-recipe", "missing-final-penalty-1", "fa2", "group-token-mean", "group-sampling", "mask", "legacy-bm25", "from-bc-mask-step400", "sequential"]
 
 [orchestrator]
@@ -58,13 +62,23 @@ group_size = 32
 seq_len = 131072
 max_off_policy_steps = 4
 oversampling_factor = 2
+preserve_prompt_groups = true
 max_inflight_episodes = 512
+artifact_dir = "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/artifacts"
+artifact_gibberish_workers = 4
 
 [orchestrator.wandb.log_extras]
 samples = false
 
+[orchestrator.group_sampling]
+zero_variance_filter = true
+filter_basis = "reward"
+sample_full_batch = false
+zero_variance_filter_tol = 1e-6
+max_groups_per_batch = 1024
+
 [orchestrator.model]
-name = "/runs/search-agent-001-3-mask/weights/step_400"
+name = "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask/weights/step_400"
 
 [orchestrator.train]
 
@@ -82,21 +96,22 @@ enable_thinking = true
 
 [[orchestrator.train.source]]
 name = "sec100-v2-webterminal-train"
+min_valid_group_size = 2
 
 [orchestrator.train.source.serve.pool]
 type = "static"
 num_workers = 32
 
 [orchestrator.train.source.legacy]
-id = "drtulu2.training.environment"
+id = "search_agent.environment"
 
 [orchestrator.train.source.legacy.args]
-dataset = "/datasets/sec100/questions.jsonl"
+dataset = "/weka/stevenc/data-dr/sec/select_100_questions/data/sec100-v2/questions.jsonl"
 split = "train"
 search_server_url = "http://127.0.0.1:1212/search"
 terminal_server_url = "http://127.0.0.1:1212/terminal"
 local_search_model_path = "localsearch:sec100-v2-legacy"
-judge_prompts_path = "experiments/search-agent-sec-001-3/judge-prompts.json"
+judge_prompts_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-sec-001-3/judge-prompts.json"
 terminal_truncation = 10000
 webterminal_max_content_length = 64000
 judge_model_path = "Qwen/Qwen3.8-27B"
@@ -116,16 +131,16 @@ token_budget_warning_fraction = 0.1
 turn_budget_warning_fraction = 0.1
 
 [orchestrator.train.source.legacy.args.prompt]
-template_path = "experiments/search-agent-sec-001-3/prompt.json"
-final_warning_path = "experiments/search-agent-sec-001-3/final-warning.txt"
+template_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-sec-001-3/prompt.json"
+final_warning_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-sec-001-3/final-warning.txt"
 
 [orchestrator.train.source.legacy.args.tools.search]
 interface = "query_only"
 num_results = 10
-description_path = "experiments/search-agent-sec-001-3/search-description.txt"
+description_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-sec-001-3/search-description.txt"
 
 [orchestrator.train.source.legacy.args.tools.webterminal]
-description_path = "experiments/search-agent-sec-001-3/webterminal-description.txt"
+description_path = "/weka/stevenc/prime-rl/configs/experiments/search-agent-sec-001-3/webterminal-description.txt"
 
 [orchestrator.train.source.legacy.extra_env_kwargs]
 max_total_completion_tokens = 131072
@@ -146,7 +161,7 @@ host = "0.0.0.0"
 port = 8000
 
 [inference.model]
-name = "/runs/search-agent-001-3-mask/weights/step_400"
+name = "/weka/stevenc/prime-rl/outputs/search-agent-001-3-mask/weights/step_400"
 trust_remote_code = true
 max_model_len = 131072
 tool_call_parser = "qwen3_coder"
