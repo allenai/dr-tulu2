@@ -32,7 +32,7 @@ Native mode needs uv, Redis, and the workload’s terminal utilities on the host
 
 ## Submit multi-node training
 
-The release recipes run in checkpoint order: [BrowseComp](configs/browsecomp.toml), [SEC100](configs/sec100.toml), then [Science100](configs/science100.toml). Each published environment includes `questions.jsonl`, a document corpus, and a BM25 index. The BrowseComp recipe bundles 1,215 training rows. The published [General Web](https://huggingface.co/datasets/allenai/drtulu2-web) dataset contains 1,131 questions. Mount `questions.jsonl` from [Finance](https://huggingface.co/datasets/allenai/drtulu2-finance) for SEC100 and from [Science](https://huggingface.co/datasets/allenai/drtulu2-science) for Science100 at the dataset paths in their recipes, set the starting checkpoint paths, and choose a fresh shared output directory.
+The release recipes run in checkpoint order: [BrowseComp](configs/browsecomp.toml), [SEC100](configs/sec100.toml), then [Science100](configs/science100.toml). Each published environment includes `questions.jsonl`, a document corpus, and a BM25 index. The BrowseComp recipe bundles 1,215 training rows. The published [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web) dataset contains 1,131 questions. Mount `questions.jsonl` from [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance) for SEC100 and from [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) for Science100 at the dataset paths in their recipes, set the starting checkpoint paths, and choose a fresh shared output directory.
 
 **Slurm with Apptainer**
 
