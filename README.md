@@ -1,6 +1,14 @@
+<div align="center">
+  <img src="assets/dr-tulu2-logo.png" alt="DR Tulu 2" width="520">
+
 # DR Tulu 2: Scaling Simulated Environments for Deep Research Agents
 
-[Paper](https://allenai.org/papers/dr-tulu2) · [Model: allenai/DR-Tulu2-4B](https://huggingface.co/allenai/DR-Tulu2-4B) · [Hugging Face collection](https://huggingface.co/collections/allenai/dr-tulu2) · [Blog post](https://allenai.org/blog/dr-tulu2)
+<a href="https://allenai.org/papers/dr-tulu2"><img src="assets/badge-paper.svg" alt="Paper" height="28"></a>
+&nbsp;
+<a href="https://huggingface.co/allenai/DR-Tulu2-4B"><img src="assets/badge-model.svg" alt="Model: allenai/DR-Tulu2-4B" height="28"></a>
+&nbsp;
+<a href="https://huggingface.co/collections/allenai/dr-tulu2"><img src="assets/badge-collection.svg" alt="Hugging Face collection" height="28"></a>
+</div>
 
 This is the official repository for **DR Tulu 2**, a 4B-parameter deep research agent trained entirely in simulated search environments. For each training task, we construct both a research question and a searchable collection of documents. The agent can then issue queries, open documents, and refine its search over many steps. Serving the collection locally lets us scale these reinforcement learning rollouts without paying for each query or waiting on external API rate limits.
 
