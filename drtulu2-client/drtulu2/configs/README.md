@@ -2,6 +2,8 @@
 
 [browsecomp-plus.json](browsecomp-plus.json) supplies the defaults for the installed Verifiers environment and `eval.sh generate`.
 
+The released checkpoint for evaluation is [allenai/DR-Tulu2-4B](https://huggingface.co/allenai/DR-Tulu2-4B).
+
 ## Live-web evaluation questions
 
 | Benchmark | Questions | Question file | Source split |
