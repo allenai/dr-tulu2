@@ -104,7 +104,7 @@ def main():
     cli.add_argument("--benchmark", choices=sorted(QUESTIONS), default="browsecomp-plus")
     cli.add_argument("--questions", type=Path, help="JSONL rows with id, question, and optional answer for grading")
     cli.add_argument("--output", required=True, type=Path, help="New run directory")
-    cli.add_argument("--model", default="s42chen/DR-horizons-4B", help="Served model name and matching tokenizer path or Hugging Face ID")
+    cli.add_argument("--model", default="allenai/DR-Tulu2-4B", help="Served model name and matching tokenizer path or Hugging Face ID")
     cli.add_argument("--model-url", type=server_root, default="http://127.0.0.1:8000")
     cli.add_argument("--search-url", type=server_root, default="http://127.0.0.1:1214",
                      help="Combined search and terminal service root (default: %(default)s)")
