@@ -1,34 +1,60 @@
 """Configure the published LiteRegistry terminal for DR Tulu 2 documents."""
 
 import os
+import re
 import socket
 
 from literegistry.services import terminal_server
-from pydantic import Field, field_validator
+from pydantic import Field
 
 
 _BaseTerminalRequest = terminal_server.TerminalRequest
 
 
-def _preserve_regex_pipes(command: str) -> str:
-    """Keep a BRE backslash-pipe intact through LiteRegistry 1.0.63 tokenization."""
+# LiteRegistry 1.0.63 restores these characters after splitting pipeline stages.
+_QUOTED_CONTROLS = {
+    "|": terminal_server._QUOTED_PIPE_SENTINEL,
+    "<": terminal_server._QUOTED_LESS_THAN_SENTINEL,
+    ">": terminal_server._QUOTED_GREATER_THAN_SENTINEL,
+    ";": terminal_server._QUOTED_SEMICOLON_SENTINEL,
+}
+
+
+def _protect_command_arguments(command: str) -> str:
+    if "\x00" in command:
+        raise terminal_server.PipelineValidationError("null bytes are not permitted in a pipeline")
+    if any(marker in command for marker in _QUOTED_CONTROLS.values()):
+        raise terminal_server.PipelineValidationError("pipeline contains a reserved character")
+
     result = []
     quote = None
-    chars = iter(command)
-    for char in chars:
-        result.append(char)
+    escaped = False
+    for char in command:
+        if escaped:
+            result.append(_QUOTED_CONTROLS.get(char, char))
+            escaped = False
+            continue
         if char == "\\" and quote != "'":
-            escaped = next(chars, "")
-            if quote == '"' and escaped == "|":
-                # shlex decodes the doubled backslash to one. LiteRegistry can
-                # then recognize the following pipe as part of the quoted arg.
-                result.append("\\")
-            result.append(escaped)
-        elif quote is None and char in ("'", '"'):
-            quote = char
-        elif char == quote:
-            quote = None
+            escaped = True
+        elif char in {"'", '"'}:
+            if quote is None:
+                quote = char
+            elif quote == char:
+                quote = None
+        elif quote is not None:
+            char = _QUOTED_CONTROLS.get(char, char)
+        result.append(char)
     return "".join(result)
+
+
+def _validate_head_tail(command: str, args: list[str]) -> None:
+    if not args:
+        return
+    if len(args) == 1 and re.fullmatch(r"(?:-[0-9]+|-[nc][+-]?[0-9]+|--(?:lines|bytes)=[+-]?[0-9]+)", args[0]):
+        return
+    if len(args) == 2 and args[0] in {"-n", "--lines", "-c", "--bytes"} and re.fullmatch(r"[+-]?[0-9]+", args[1]):
+        return
+    raise terminal_server.PipelineValidationError(f"{command} only supports line or byte counts with stdin")
 
 
 def create_terminal_app():
@@ -39,12 +65,9 @@ def create_terminal_app():
     class TerminalRequest(_BaseTerminalRequest):
         contents: str = Field(max_length=limit)
 
-        @field_validator("command")
-        @classmethod
-        def preserve_regex_pipes(cls, command: str) -> str:
-            return _preserve_regex_pipes(command)
-
-    # LiteRegistry 1.0.63 binds this module-level model when it creates the route.
+    # The pinned upstream server looks up these hooks when handling a request.
+    terminal_server._protect_quoted_metacharacters = _protect_command_arguments
+    terminal_server._validate_head_tail = _validate_head_tail
     terminal_server.TerminalRequest = TerminalRequest
     config = terminal_server.TerminalServerConfig(
         port=int(os.getenv("DRTULU2_SERVICE_PORT", "8000")),
