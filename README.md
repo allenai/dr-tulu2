@@ -20,7 +20,7 @@ This is the official repository for **DR Tulu 2**, a 4B-parameter deep research 
 ## Overview
 
 - **Evaluation client.** A Verifiers environment connects the model served by vLLM to search and terminal tools. The client generates answers, records tool calls, and grades BrowseComp-Plus runs. [Client guide](drtulu2-client/README.md)
-- **RL training.** We use [Prime-RL](https://github.com/PrimeIntellect-ai/prime-rl) to train DR Tulu 2 and [LiteRegistry](https://github.com/goncalorafaria/literegistry) to orchestrate all tool servers during training. The training directory contains the Prime-RL image build and multi-node launchers for Slurm and Beaker. [Training guide](drtulu2-training/README.md)
+- **RL training.** We use [Prime-RL](https://github.com/PrimeIntellect-ai/prime-rl) to train DR Tulu 2 and [`literegistry`](https://github.com/goncalorafaria/literegistry) to orchestrate all tool servers during training. The training directory contains the Prime-RL image build and multi-node launchers for Slurm and Beaker. [Training guide](drtulu2-training/README.md)
 - **Search datastores.** Build local BM25 indexes from the [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web), [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance), and [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) corpora on Hugging Face. [Index builder](drtulu2-client/build_hf_indexes.sh)
 
 ## Quick start
