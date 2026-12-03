@@ -75,7 +75,7 @@ For image builds, tool service setup, and cluster submission commands, see the [
 ## Citation
 
 ```bibtex
-@misc{chen2026drtulu2scaling,
+@misc{drtulu2,
   title={DR Tulu 2: Scaling Simulated Environments for Deep Research Agents},
   author={Zijian Chen and Gonçalo Faria and Jingming Zhuo and Rulin Shao and Shashank Gupta and Dongfu Jiang and Luke Zettlemoyer and Pang Wei Koh and Noah A. Smith and Faeze Brahman and Pradeep Dasigi and Akari Asai},
   year={2026},
