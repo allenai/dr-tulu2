@@ -3,7 +3,7 @@
 
 # DR Tulu 2: Scaling Simulated Environments for Deep Research Agents
 
-<a href="https://allenai.org/papers/dr-tulu2"><img src="assets/badge-paper.svg" alt="Paper" height="28"></a>
+<a href="https://arxiv.org/abs/2612.02821"><img src="assets/badge-paper.svg" alt="Paper" height="28"></a>
 &nbsp;
 <a href="https://huggingface.co/allenai/DR-Tulu2-4B"><img src="assets/badge-model.svg" alt="Model: allenai/DR-Tulu2-4B" height="28"></a>
 &nbsp;
@@ -75,10 +75,13 @@ For image builds, tool service setup, and cluster submission commands, see the [
 ## Citation
 
 ```bibtex
-@article{tulu2_deep_research_agents,
-  title  = {{DR Tulu 2}: Scaling Simulated Environments for Deep Research Agents},
-  author = {Zijian Chen and Gonçalo Faria and Jingming Zhuo and Rulin Shao and Shashank Gupta and Dongfu Jiang and Luke Zettlemoyer and Pang Wei Koh and Noah A. Smith and Faeze Brahman and Pradeep Dasigi and Akari Asai},
-  year   = {2026},
-  url    = {https://allenai.org/papers/dr-tulu2},
+@misc{drtulu2,
+  title={DR Tulu 2: Scaling Simulated Environments for Deep Research Agents},
+  author={Zijian Chen and Gonçalo Faria and Jingming Zhuo and Rulin Shao and Shashank Gupta and Dongfu Jiang and Luke Zettlemoyer and Pang Wei Koh and Noah A. Smith and Faeze Brahman and Pradeep Dasigi and Akari Asai},
+  year={2026},
+  eprint={2612.02821},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL},
+  url={https://arxiv.org/abs/2612.02821},
 }
 ```
