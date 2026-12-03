@@ -51,6 +51,6 @@ HSCodeComp scores HS code prefixes at 2, 4, 6, 8, and 10 digits. GAIA uses the r
 | Science | [science.toml](../../../drtulu2-training/configs/science.toml) | General Web step 400 | Step 200 |
 | Finance | [finance.toml](../../../drtulu2-training/configs/finance.toml) | Science step 200 | Step 100 |
 
-Earlier experiments include [Finance after General Web](evaluations/finance/), [Science after Finance](evaluations/science/), and the [Science pilot](experiments/science-pilot/).
+[Finance after General Web](evaluations/finance/) · [Science after Finance](evaluations/science/) · [Science pilot](experiments/science-pilot/)
 
 The three release TOMLs run with the trainer in this repository. The General Web questions are included. Supply the stage checkpoints and external datasets at the paths in each recipe. The published training environments are [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web), [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance), and [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science). See the [training guide](../../../drtulu2-training/README.md) for launch commands.
