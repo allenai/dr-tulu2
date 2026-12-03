@@ -1,5 +1,5 @@
 # Training questions, corpus, and BM25 index: https://huggingface.co/datasets/allenai/dr-tulu2-science
-max_steps = 300
+max_steps = 200
 output_dir = "/runs/science"
 clean_output_dir = false
 
@@ -14,7 +14,7 @@ dppo_mask_low = 0.2
 dppo_mask_high = 0.2
 
 [trainer.model]
-name = "/runs/finance/weights/step_200"
+name = "/runs/general-web/weights/step_400"
 seq_len = 262144
 cp = 1
 dp_replicate = 16
@@ -50,7 +50,7 @@ type = "constant"
 [wandb]
 project = "search-agent"
 name = "drtulu2-science"
-tags = ["prime-rl", "frontier-science", "grouped-rubrics", "signed-rubrics", "science", "legacy-bm25", "webterminal", "mask", "bf16", "lr-4e-6", "fa2", "16-16-1", "from-finance-step200", "sequential"]
+tags = ["prime-rl", "frontier-science", "grouped-rubrics", "signed-rubrics", "science", "legacy-bm25", "webterminal", "mask", "bf16", "lr-4e-6", "fa2", "16-16-1", "from-general-web-step400", "sequential"]
 
 [orchestrator]
 batch_size = 256
@@ -61,7 +61,7 @@ oversampling_factor = 2
 max_inflight_episodes = 512
 
 [orchestrator.model]
-name = "/runs/finance/weights/step_200"
+name = "/runs/general-web/weights/step_400"
 
 [orchestrator.train]
 
@@ -145,7 +145,7 @@ host = "0.0.0.0"
 port = 8000
 
 [inference.model]
-name = "/runs/finance/weights/step_200"
+name = "/runs/general-web/weights/step_400"
 trust_remote_code = true
 max_model_len = 131072
 tool_call_parser = "qwen3_coder"

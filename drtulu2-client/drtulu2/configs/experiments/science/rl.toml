@@ -16,7 +16,6 @@ dppo_mask_high = 0.2
 [trainer.model]
 name = "/weka/stevenc/prime-rl/outputs/search-agent-sec100-v2-legacy-bf16-lr4e-6-mask400/weights/step_200"
 seq_len = 262144
-pad_to_multiple_of = 16384
 cp = 1
 dp_replicate = 16
 cp_style = "ulysses"
