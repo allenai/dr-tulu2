@@ -20,7 +20,7 @@ This is the official repository for **DR Tulu 2**, a 4B-parameter deep research 
 ## Overview
 
 - **Evaluation client.** A Verifiers environment connects the model served by vLLM to search and terminal tools. The client generates answers, records tool calls, and grades BrowseComp-Plus runs. [Client guide](drtulu2-client/README.md)
-- **RL training.** The training directory contains the Prime-RL image build, the three release recipes, and multi-node launchers for Slurm and Beaker. [Training guide](drtulu2-training/README.md)
+- **RL training.** We use [Prime-RL](https://github.com/PrimeIntellect-ai/prime-rl) to train DR Tulu 2 and [LiteRegistry](https://github.com/goncalorafaria/literegistry) to orchestrate all tool servers during training. The training directory contains the Prime-RL image build and multi-node launchers for Slurm and Beaker. [Training guide](drtulu2-training/README.md)
 - **Search datastores.** Build local BM25 indexes from the [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web), [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance), and [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) corpora on Hugging Face. [Index builder](drtulu2-client/build_hf_indexes.sh)
 
 ## Quick start
@@ -62,13 +62,13 @@ For BrowseComp-Plus, serve the checkpoint with vLLM, start the tools with the be
 
 ## Training
 
-The release follows a three-stage checkpoint sequence. General Web step 400 initializes Finance, Finance step 200 initializes Science, and Science step 100 is the final evaluation checkpoint.
+Training proceeds from General Web to Science to Finance.
 
-| Stage | Starting policy | Selected checkpoint | Training dataset |
-| --- | --- | --- | --- |
-| [General Web](drtulu2-training/configs/general-web.toml) | Qwen3.5-4B | Step 400 | [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web) |
-| [Finance](drtulu2-training/configs/finance.toml) | General Web step 400 | Step 200 | [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance) |
-| [Science](drtulu2-training/configs/science.toml) | Finance step 200 | Step 100 | [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) |
+| Stage | Training config | Starting policy | Selected checkpoint | Training dataset |
+| --- | --- | --- | --- | --- |
+| General Web | [general-web.toml](drtulu2-training/configs/general-web.toml) | Qwen3.5-4B | Step 400 | [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web) |
+| Science | [science.toml](drtulu2-training/configs/science.toml) | General Web step 400 | Step 200 | [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science) |
+| Finance | [finance.toml](drtulu2-training/configs/finance.toml) | Science step 200 | Step 100 | [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance) |
 
 For image builds, tool service setup, and cluster submission commands, see the [training guide](drtulu2-training/README.md).
 

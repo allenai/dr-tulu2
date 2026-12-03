@@ -45,13 +45,12 @@ HSCodeComp scores HS code prefixes at 2, 4, 6, 8, and 10 digits. GAIA uses the r
 
 ## Training recipe
 
-The release followed the General Web step 400 → Finance step 200 → Science step 100 checkpoint sequence.
+| Stage | Training config | Starting policy | Selected checkpoint |
+| --- | --- | --- | --- |
+| General Web | [general-web.toml](../../../drtulu2-training/configs/general-web.toml) | Qwen3.5-4B | Step 400 |
+| Science | [science.toml](../../../drtulu2-training/configs/science.toml) | General Web step 400 | Step 200 |
+| Finance | [finance.toml](../../../drtulu2-training/configs/finance.toml) | Science step 200 | Step 100 |
 
-| Stage | Training | Evaluation |
-| --- | --- | --- |
-| General Web | [General Web training](../../../drtulu2-training/configs/general-web.toml) | [Released policy on BrowseComp-Plus BM25](evaluations/horizons-1117-20261117/bcp-legacy-bm25.yaml) |
-| Finance | [Finance training from General Web step 400](../../../drtulu2-training/configs/finance.toml) | [Finance step 200 on FinSearchComp, BrowseComp, and FrontierScience Research](evaluations/finance/) |
-| Science | [Science training from Finance step 200](../../../drtulu2-training/configs/science.toml) | [Science step 100 on the three web benchmarks](evaluations/science/) |
-| Science (pilot) | [Initial and R2 training](experiments/science-pilot/) | R2 step 140 on [Olympiad](evaluations/frontier-science-001-r2-step140-frontierscience-olympiad-web-256k.yaml) and [Research](evaluations/frontier-science-001-r2-step140-frontierscience-research-web-256k.yaml) |
+Earlier experiments include [Finance after General Web](evaluations/finance/), [Science after Finance](evaluations/science/), and the [Science pilot](experiments/science-pilot/).
 
 The three release TOMLs run with the trainer in this repository. The General Web questions are included. Supply the stage checkpoints and external datasets at the paths in each recipe. The published training environments are [General Web](https://huggingface.co/datasets/allenai/dr-tulu2-web), [Finance](https://huggingface.co/datasets/allenai/dr-tulu2-finance), and [Science](https://huggingface.co/datasets/allenai/dr-tulu2-science). See the [training guide](../../../drtulu2-training/README.md) for launch commands.
