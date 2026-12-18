@@ -37,8 +37,25 @@ Run these commands from `drtulu2-client/` on the same Linux node. Choose `docker
 | All other benchmarks (live web) | `./launch_web_services.sh docker` | `./launch_web_services.sh apptainer` |
 | BrowseComp-Plus (local BM25) | `./launch_services_docker.sh "$CORPUS" "$INDEX"` | `./launch_services_apptainer.sh "$CORPUS" "$INDEX"` |
 
-For live web, export `SERPER_API_KEY` and `JINA_API_KEY` in the tools shell. For BM25, set `CORPUS` to the corpus file and `INDEX` to its Lucene index directory. Leave the launcher running until generation finishes.
-Live-web search filters Hugging Face sources. Page reads use Jina Reader’s default plain-text response, including the reported source URL, and check the destination before returning content.
+For live web, export `SERPER_API_KEY` and `JINA_API_KEY` in the tools shell. Serper + Jina remain the default live-web backend.
+
+To use the You.com backend instead, set `YDC_API_KEY` (a single key for both search and page fetching). The launcher detects `YDC_API_KEY` and automatically selects the You.com backend; Serper and Jina keys are not required in that case:
+
+```bash
+export YDC_API_KEY=<your You.com API key>
+./launch_web_services.sh docker      # or apptainer
+```
+
+Optional endpoint overrides (only needed when pointing at a non-production endpoint):
+
+```bash
+export SEARCH_API_URL=https://ydc-index.io/v1/search
+export YDC_EXTRACT_URL=https://ydc-index.io/v1/extract
+```
+
+These variables are forwarded to the service container by the launcher. Never echo API keys in shell output.
+
+Live-web search filters Hugging Face sources. Page reads use Jina Reader’s default plain-text response (Serper backend) or You.com Extract (You.com backend), including the reported source URL, and check the destination before returning content. You.com Extract returns Markdown under `contents.full_page.markdown`; an empty or unsuccessful extraction is reported as unavailable rather than as an empty page.
 Local BM25 serves the stored corpus text. It excludes documents hosted on `huggingface.co`, `hf.co`, and their subdomains from search and document reads.
 
 **3. Generate and grade in a third shell.** This example runs 32 BrowseComp questions. The launcher selects the bundled question file and tool endpoints. Give each run a fresh directory. Omit `--limit` to run the full benchmark.
